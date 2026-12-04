@@ -407,5 +407,33 @@ ok(!src.includes('참고 (위생배관 값 우선)')&&!/L\/회 행'/.test(src)&&
 ok(src.includes('H<sub>1</sub> 마찰손실<span')&&src.includes("'← 위생배관 MAIN'"),'H1·H3·H5·펌프 관경 받는 칸 표시');
 ok(src.includes('${fW(Math.round(t.w*1000))}×${fW(Math.round(t.l*1000))}'),'물탱크 치수 쉼표');
 ok(src.includes('압력 검토는 위생배관 앱 한 곳에서 한다. 밸브 앱은 P_max 만 받는다.'),'안내 탭 새 순서');
+// ── 2026-12-04 화면도 출력 견본처럼 (사용자 0~10번) ──────
+ok(/:is\(#tab0,#tab1,#tab2,#tab3\) :is\(input[^{]*\{border:0 !important/.test(src),'0 입력칸 테두리 없음');
+ok(src.includes('<th>1.1 과 업 명</th>')&&src.includes('<th>발 주 처</th>')&&src.includes('<th>1.2 위 &nbsp; 치</th>')&&src.includes('<th>1.3 목 &nbsp; 적</th>')&&src.includes('<th>작 성 일</th>'),'1 설계개요 순서 과업명·발주처·위치·목적·작성일');
+ok(src.includes('<th>구 분</th><th>지 역</th><th>건구온도')&&src.includes('<tr><th>단열 지역구분</th><th>외벽 기준값'),'2 외기조건 표 + 단열 기준값 표');
+ok(src.includes('<th style="width:24%">건물 이름</th><th style="width:24%">건물 구조</th><th style="width:16%">층</th><th style="width:12%">층고 (m)</th><th>비 고</th>')&&src.includes("'<td rowspan=\"'+n+'\">'"),'3 건물·층 표 (건물 칸 묶음)');
+ok(src.includes('function renderStdView(){')&&src.includes("if(i===0) renderStdView();")&&src.includes('<div id="std-view"></div>'),'4·6 ① 탭에 2.1.2~2.1.12');
+ok(src.includes('body[print-mode="roomlist"] .print-room-page{zoom:.8}')&&src.includes(':is(button,.btn,.x-del,.nt-i,.rd-aside){display:none !important}'),'5 실 상세 출력 1쪽·버튼·확인목록 숨김');
+ok(src.includes('<div class="lsum"><h3>부하 요약표')&&src.includes('<th>냉방 W/㎡</th>')&&src.includes('<th>가습 (kg/h)</th>'),'7·10 부하 요약표 = 웹앱 내용 그대로, 출력 모양');
+ok(src.includes('body[print-mode="load"] #lcc .lec{width:1440px;max-width:none;zoom:.49;margin:0}'),'8 부하계산서 세로 실당 1쪽');
+ok(src.includes('tidyNotes(cc); }')&&src.includes('function tidyNotes(root){'),'10 안내 글 ⓘ 로 접기');
+// ── 2026-12-04 계산서 출력 (견본 KL-HV-CA-0001 형식) ──────
+ok(src.includes('<button class="tb" onclick="switchTab(5)">⑥ 계산서 출력</button>')&&src.includes('<div class="tp" id="tab5">')&&src.includes('if(i===5) renderReport();'),'계산서 출력 탭');
+ok(src.includes('id="p-site"')&&src.includes('id="p-purpose"')&&src.includes("p.site=document.getElementById('p-site').value;")&&src.includes("document.getElementById('p-purpose').value=p.purpose||'';"),'위치·목적 입력칸 저장·불러오기');
+{const fn=src.slice(src.indexOf('function rptCore(){'),src.indexOf('// ══════════════════════════════════════════════\n//  CAPACITY CALC'));
+ for(const t of ['1.0 설계 개요','1.1 과업명','2.1.1','2.1.2','2.1.5','2.1.11','2.2 냉, 난방 부하 집계','첨부 &nbsp; LOAD SHEET']) ok(fn.includes(t),'계산서 항목 '+t);
+ ok(!/AC-\d{3}/.test(fn.replace(/^\s*\/\/.*$/mg,'')),'계산서 문구에 사내 AC 번호 없음');
+ ok(!fn.includes('표지')||fn.indexOf('표지')>fn.indexOf('// '),'표지 만들지 않음');}
+ok(src.includes('body[print-mode="report"]   #tab5{display:block !important}')&&src.includes('@page land{size:A4 landscape'),'인쇄: 계산서 탭 · 부하집계 가로');
+// LOAD SHEET — 냉방·난방 없는 쪽도 표를 그리고 값은 공란 (견본처럼)
+ok(!src.includes('냉방 미적용</div>')&&!src.includes('난방 미적용</div>')&&src.includes("const cRow=(label,basis0,vals,basis=cn?'':basis0)=>")&&src.includes("const hRow=(label,basis0,val,basis=hn?'':basis0)=>"),'LOAD SHEET 미적용 쪽 공란 표');
+{const r=mkRoom({cdb:null,ce:'없음'}); const le=app.calcLE(r); ok(le.maxRth===0&&le.totalH>0,'냉방 없는 실 계산은 그대로 (출력만 공란)');}
+// 2.3 공조설비 · 2.4 위생설비 — 용량계산서 탭이 계산한 값을 받아 견본 형식으로 (계산식 두 벌 금지)
+{const fe=src.slice(src.indexOf('function rptEquip(){'),src.indexOf('function renderReport(){'));
+ ok(fe.length>0&&src.includes('...EQ.toc,')&&src.includes('+EQ.html'),'2.3·2.4 목차·쪽 연결');
+ for(const k of ["capOut('esp',rid,","capOut('인라인덕트팬',rid,","capOut('전기온수기',rid,","capOut('물탱크','p',","capOut('부스터펌프','p',"]) ok(src.includes(k),'용량계산서 값 수집 '+k);
+ for(const t of ['항온항습기 선정(C.T.H.U)','패키지 에어컨 선정(P.A.C)','시스템 에어컨 선정(E.H.P)','유니트 히터 선정(U.H)','라디에이터 선정(RADIATOR)','전열교환기 선정(H.V.U)','FAN 선정 (DUCT IN-LINE)','급탕 가열기 선정','물탱크(WATER STORAGE TANK) 선정','부스터 펌프(Booster Pump) 선정']) ok(fe.includes(t),'용량계산서 항목 '+t);
+ ok(!/AC-\d{3}/.test(fe.replace(/^\s*\/\/.*$/mg,''))&&!fe.includes('B.D.D'),'2.3·2.4 문구에 AC 번호·B.D.D 없음');
+ ok(fe.includes("if(!list.length) return;")&&fe.includes("if(!sec[g].length) return;"),'쓰지 않는 장비·절은 목차와 출력에서 빠짐');}
 console.log(`\n${pass} 통과 / ${fail} 실패`);
 process.exit(fail?1:0);
