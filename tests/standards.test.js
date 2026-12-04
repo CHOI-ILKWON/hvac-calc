@@ -417,6 +417,7 @@ ok(src.includes('body[print-mode="roomlist"] .print-room-page{zoom:.8}')&&src.in
 ok(src.includes('<div class="lsum"><h3>부하 요약표')&&src.includes('<th>냉방 W/㎡</th>')&&src.includes('<th>가습 (kg/h)</th>'),'7·10 부하 요약표 = 웹앱 내용 그대로, 출력 모양');
 ok(src.includes('body[print-mode="load"] #lcc .lec{width:1440px;max-width:none;zoom:.49;margin:0}'),'8 부하계산서 세로 실당 1쪽');
 ok(src.includes('tidyNotes(cc); }')&&src.includes('function tidyNotes(root){'),'10 안내 글 ⓘ 로 접기');
+ok(!src.includes('<th>장비선정</th>')&&!src.includes('선정 장비</th>')&&!src.includes('<th>형식/TYPE</th>')&&(src.match(/<td class="L sel-c">/g)||[]).length===5&&!src.includes('r.capV.note||capTab')&&!src.includes("r.capV.note||'인라인덕트팬'"),'장비선정은 비고 칸으로, 비고 기본 글 지움');
 // ── 2026-12-04 계산서 출력 (견본 KL-HV-CA-0001 형식) ──────
 ok(src.includes('<button class="tb" onclick="switchTab(5)">⑥ 계산서 출력</button>')&&src.includes('<div class="tp" id="tab5">')&&src.includes('if(i===5) renderReport();'),'계산서 출력 탭');
 ok(src.includes('id="p-site"')&&src.includes('id="p-purpose"')&&src.includes("p.site=document.getElementById('p-site').value;")&&src.includes("document.getElementById('p-purpose').value=p.purpose||'';"),'위치·목적 입력칸 저장·불러오기');

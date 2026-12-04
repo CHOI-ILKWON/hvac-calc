@@ -357,6 +357,7 @@ table.gt{border-collapse:collapse;width:100%}
   /* ── 2026-12-04 화면 개편: 출력 때 버튼·줄 추가·확인 목록·ⓘ 는 숨기고, 노란 머리칸은 색 그대로 ── */
   :is(#tab0,#tab1,#tab2,#tab3) :is(button,.btn,.x-del,.nt-i,.rd-aside){display:none !important}
   :is(#tab0,#tab1,#tab2,#tab3) select{appearance:none;-webkit-appearance:none}
+  #tab3 td.sel-c [style*="color:#dc2626"]{display:none !important}   /* 비고 칸의 「자동 선정 불가」 같은 화면 안내는 출력하지 않음 */
   :is(#tab0,#tab1,#tab2,#tab3) :is(input,select,textarea){border-bottom:0 !important}
   :is(#tab0,#tab1,#tab2,#tab3) input::placeholder,:is(#tab0,#tab1,#tab2,#tab3) textarea::placeholder{color:transparent}
   :is(#tab0,#tab1,#tab2,#tab3) :is(th,td.pk,.lec [style*="background"],.lsum .sum,.lsum tr.tot td){-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -3781,7 +3782,7 @@ function _renderCapCalc(){
       <th>면적(㎡)</th><th>층고(m)</th><th>체적(㎥)</th><th>환기횟수<br>(회/h)</th>
       <th>계산풍량<br>(CMH)</th><th>선정풍량<br>(CMH/대)</th><th>수량</th>
       <th>풍량(CMH)</th><th>정압(Pa)</th><th>동력(kW)*</th>
-      <th>장비선정</th><th>풍량 강/중/약<br>(m³/h)</th><th>소비전력 강/중/약<br>(W)</th><th>효율 냉방/난방<br>(%)</th><th>EPI 배점<br>(6번)</th><th>전원</th>
+      <th>풍량 강/중/약<br>(m³/h)</th><th>소비전력 강/중/약<br>(W)</th><th>효율 냉방/난방<br>(%)</th><th>EPI 배점<br>(6번)</th><th>전원</th>
       <th style="text-align:left">비고</th>
     </tr></thead><tbody>`;
     rooms.forEach((r,idx)=>{
@@ -3807,20 +3808,19 @@ function _renderCapCalc(){
         <td><input type="number" value="${r.capV.af||''}" step="10" placeholder="CMH" style="width:65px" onchange="sCV('${rid}','af',parseFloat(this.value)||0)"></td>
         <td><input type="number" value="${r.capV.sp||''}" step="5" placeholder="Pa" style="width:55px" onchange="sCV('${rid}','sp',parseFloat(this.value)||0)"></td>
         <td style="background:#f0fdf4"><input type="text" value="${esc(r.capV.mp||'')}" placeholder="kW" style="width:50px" onchange="sCV('${rid}','mp',this.value)"></td>
-        <td class="C"><button onclick="openCatModal('HEX',function(row){_catHEX('${rid}',row)},{val:${Math.round(calcCMH/(r.capV.cnt||1))},unit:'CMH',label:'풍량(대당)'})" style="padding:2px 8px;background:#1d4ed8;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">📋 선정</button>${r.capV.autoMsg?`<div style="font-size:9px;color:#dc2626;white-space:normal;max-width:140px">${esc(r.capV.autoMsg)}</div>`:''}</td>
         <td class="C" style="font-size:10px;white-space:nowrap">${r.capV.afH??'—'}&nbsp;/&nbsp;${r.capV.afM??'—'}&nbsp;/&nbsp;${r.capV.afL??'—'}</td>
         <td class="C" style="font-size:10px;white-space:nowrap">${r.capV.pwH??'—'}&nbsp;/&nbsp;${r.capV.pwM??'—'}&nbsp;/&nbsp;${r.capV.pwL??'—'}</td>
         <td class="C" style="font-size:10px">${r.capV.effC??'—'}&nbsp;/&nbsp;${r.capV.effH??'—'}</td>
         <td class="C">${epiBadge(r)||'<span style="font-size:9px;color:#94a3b8">—</span>'}</td>
         <td><input type="text" value="${esc(r.capV.volt||'')}" placeholder="220V 60Hz" style="width:120px" onchange="sCV('${rid}','volt',this.value)"></td>
-        <td class="L"><input type="text" value="${esc(r.capV.note||'')}" style="width:90px" onchange="sCV('${rid}','note',this.value)"></td>
+        <td class="L sel-c"><button onclick="openCatModal('HEX',function(row){_catHEX('${rid}',row)},{val:${Math.round(calcCMH/(r.capV.cnt||1))},unit:'CMH',label:'풍량(대당)'})" style="padding:2px 8px;background:#1d4ed8;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">📋 선정</button>${r.capV.autoMsg?`<div style="font-size:9px;color:#dc2626;white-space:normal;max-width:140px">${esc(r.capV.autoMsg)}</div>`:''}</td>
       </tr>`;
     });
     html+=`<tr style="background:#dcfce7">
       <td class="L" colspan="7" style="background:#dcfce7;font-weight:700">TOTAL</td>
       <td style="text-align:right;font-weight:700;background:#dcfce7">${fW(Math.round(totCalc))}</td>
       <td style="text-align:right;font-weight:700;background:#dcfce7">${fW(totSel)}</td>
-      <td colspan="11" style="background:#dcfce7"></td>
+      <td colspan="10" style="background:#dcfce7"></td>
     </tr>`;
     html+=`</tbody></table></div><div style="font-size:9px;color:#64748b;margin-top:4px">※ 계산풍량 = max(체적×환기횟수, 재실인원×인당 외기량, 기본 25㎥/h·인) — 부하계산서 외기량과 동일 근거</div>
     <div style="font-size:10px;margin-top:6px;padding:5px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px">
@@ -3871,7 +3871,7 @@ function _renderCapCalc(){
     <thead><tr>
       <th>층</th><th>장비번호</th><th style="text-align:left">실명</th>
       <th>면적(㎡)</th><th>층고(m)</th><th>체적(㎥)</th><th>환기횟수<br>(회/h)</th>
-      <th>계산풍량<br>(CMH)</th><th>선정풍량<br>(CMH/대,자동)</th><th>수량</th><th style="text-align:left">선정 장비</th><th style="text-align:left">비고</th>
+      <th>계산풍량<br>(CMH)</th><th>선정풍량<br>(CMH/대,자동)</th><th>수량</th><th style="text-align:left">비고</th>
     </tr></thead><tbody>`;
     rooms.forEach((r,idx)=>{
       const {b,f}=getBF(r.bldgId,r.floorId);
@@ -3892,15 +3892,14 @@ function _renderCapCalc(){
         <td style="text-align:right;background:#fef9c3;font-weight:600">${fW(Math.round(calcCMH))}</td>
         <td style="text-align:right;background:#dbeafe;font-weight:700;color:#1d4ed8">${fW(autoSaf)}</td>
         <td class="C"><input type="number" value="${r.capV.cnt||1}" min="1" style="width:40px" title="바꾸면 대당 풍량·ESP 에 맞는 장비를 카탈로그에서 자동 선정" onchange="setVentCnt('${rid}','인라인덕트팬',this.value)"></td>
-        <td class="L" style="font-size:10px">${r.capV.autoMsg?`<span style="color:#dc2626">${esc(r.capV.autoMsg)}</span>`:(r.capV.maxAf?fW(r.capV.maxAf)+' m³/h':'—')}</td>
-        <td class="L"><input type="text" value="${esc(r.capV.note||'인라인덕트팬')}" style="width:80px" onchange="sCV('${rid}','note',this.value)"></td>
+        <td class="L sel-c">${r.capV.autoMsg?`<span style="color:#dc2626">${esc(r.capV.autoMsg)}</span>`:(r.capV.maxAf?fW(r.capV.maxAf)+' m³/h':'—')}</td>
       </tr>`;
     });
     html+=`<tr style="background:#fef9c3">
       <td class="L" colspan="7" style="background:#fef9c3;font-weight:700">TOTAL</td>
       <td style="text-align:right;font-weight:700;background:#fef9c3">${fW(Math.round(totCalc))}</td>
       <td style="text-align:right;font-weight:700;background:#fef9c3">${fW(totSel)}</td>
-      <td colspan="3" style="background:#fef9c3"></td>
+      <td colspan="2" style="background:#fef9c3"></td>
     </tr>`;
     html+=`</tbody></table></div></div></div>`;
     html+=`<div style="margin-top:18px">`;
@@ -4065,7 +4064,7 @@ function _renderCapCalc(){
       <th>층</th><th>장비번호</th><th style="text-align:left">실명</th>
       <th>면적(㎡)</th><th>층고(m)</th><th>체적(㎥)</th><th>환기횟수<br>(회/h)</th>
       <th>계산풍량<br>(CMH)</th><th>선정풍량<br>(CMH/대)</th><th>수량</th>
-      <th>정압(Pa)</th><th>장비선정</th><th>소비전력(W)</th><th>전원</th>
+      <th>정압(Pa)</th><th>소비전력(W)</th><th>전원</th>
       <th style="text-align:left">비고</th>
     </tr></thead><tbody>`;
     rooms.forEach((r,idx)=>{
@@ -4088,17 +4087,16 @@ function _renderCapCalc(){
         <td><input type="number" value="${r.capV.saf||''}" step="10" placeholder="CMH" style="width:65px" onchange="sCV('${rid}','saf',parseFloat(this.value)||0)"></td>
         <td class="C"><input type="number" value="${r.capV.cnt||1}" min="1" style="width:40px" title="바꾸면 대당 풍량에 맞는 장비를 카탈로그에서 자동 선정" onchange="setVentCnt('${rid}','${capTab}',this.value)"></td>
         <td><input type="number" value="${r.capV.sp||''}" step="5" placeholder="Pa" style="width:55px" onchange="sCV('${rid}','sp',parseFloat(this.value)||0)"></td>
-        <td class="C"><button onclick="openCatModal('${fanCatKey}',function(row){${fanCatFn}('${rid}',row)},{val:${Math.round(calcCMH/(r.capV.cnt||1))},unit:'CMH',label:'풍량(대당)'})" style="padding:2px 8px;background:#1d4ed8;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">📋 선정</button>${r.capV.autoMsg?`<div style="font-size:9px;color:#dc2626;white-space:normal;max-width:140px">${esc(r.capV.autoMsg)}</div>`:''}</td>
         <td class="C" style="font-size:11px;font-weight:600">${r.capV.pw!=null?r.capV.pw:'—'}</td>
         <td><input type="text" value="${esc(r.capV.volt||'')}" placeholder="220V 60Hz" style="width:120px" onchange="sCV('${rid}','volt',this.value)"></td>
-        <td class="L"><input type="text" value="${esc(r.capV.note||capTab)}" style="width:80px" onchange="sCV('${rid}','note',this.value)"></td>
+        <td class="L sel-c"><button onclick="openCatModal('${fanCatKey}',function(row){${fanCatFn}('${rid}',row)},{val:${Math.round(calcCMH/(r.capV.cnt||1))},unit:'CMH',label:'풍량(대당)'})" style="padding:2px 8px;background:#1d4ed8;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">📋 선정</button>${r.capV.autoMsg?`<div style="font-size:9px;color:#dc2626;white-space:normal;max-width:140px">${esc(r.capV.autoMsg)}</div>`:''}</td>
       </tr>`;
     });
     html+=`<tr style="background:#dcfce7">
       <td class="L" colspan="7" style="background:#dcfce7;font-weight:700">TOTAL</td>
       <td style="text-align:right;font-weight:700;background:#dcfce7">${fW(Math.round(totCalc))}</td>
       <td style="text-align:right;font-weight:700;background:#dcfce7">${fW(totSel)}</td>
-      <td colspan="6" style="background:#dcfce7"></td>
+      <td colspan="5" style="background:#dcfce7"></td>
     </tr>`;
     html+=`</tbody></table></div></div></div>`;
     // FAN 상세 카드 (read-only)
@@ -4168,7 +4166,7 @@ function _renderCapCalc(){
         <td><input type="number" value="${r.capV.af||''}" step="10" placeholder="CMH" style="width:65px" onchange="sCV('${rid}','af',parseFloat(this.value)||0)"></td>
         <td><input type="number" value="${r.capV.sp||''}" step="5" placeholder="Pa" style="width:55px" onchange="sCV('${rid}','sp',parseFloat(this.value)||0)"></td>
         <td style="background:#f0fdf4"><input type="text" value="${esc(r.capV.mp||'')}" placeholder="kW" style="width:50px" onchange="sCV('${rid}','mp',this.value)"></td>
-        <td class="L"><input type="text" value="${esc(r.capV.note||capTab)}" style="width:80px" onchange="sCV('${rid}','note',this.value)"></td>
+        <td class="L"><input type="text" value="${esc(r.capV.note||'')}" style="width:80px" onchange="sCV('${rid}','note',this.value)"></td>
       </tr>`;
     });
     html+=`<tr style="background:#fef9c3">
@@ -4191,7 +4189,7 @@ function _renderCapCalc(){
     <thead><tr>
       <th>층</th><th>장비번호</th><th style="text-align:left">실명</th>
       <th>난방부하(W)</th><th>설치수량</th><th>대당 난방부하(W)</th>
-      <th>형식/TYPE</th><th>용량(W)</th><th>동력(kW)</th><th>전원</th>
+      <th>용량(W)</th><th>동력(kW)</th><th>전원</th>
       <th style="text-align:left">비고</th>
     </tr></thead><tbody>`;
     rooms.forEach((r,idx)=>{
@@ -4208,18 +4206,17 @@ function _renderCapCalc(){
         <td style="text-align:right;background:#fee2e2;font-weight:600">${hl!==null?fW(hl):'난방없음'}</td>
         <td class="C"><input type="number" value="${cnt}" min="1" style="width:40px" onchange="sCH('${rid}','cnt',parseInt(this.value)||1)"></td>
         <td style="text-align:right;background:#fef9c3">${hl!==null?fW(perUnit):'—'}</td>
-        <td class="C"><button onclick="openCatModal('UNIT_HEATER',function(row){_catUH('${rid}',row)},{val:${perUnit},unit:'W',label:'난방능력(대당)'})" style="padding:2px 8px;background:#1d4ed8;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">📋 선정</button></td>
         <td class="C" style="font-size:10px">${r.capH.capW!=null?fW(r.capH.capW):'—'}</td>
         <td><input type="text" value="${esc(r.capH.fp!=null?String(r.capH.fp):'')}" placeholder="kW" style="width:55px" onchange="sCH('${rid}','fp',this.value)"></td>
         <td><input type="text" value="${esc(r.capH.volt||'')}" placeholder="220V 60Hz" style="width:120px" onchange="sCH('${rid}','volt',this.value)"></td>
-        <td class="L"><input type="text" value="${esc(r.capH.note||'')}" style="width:90px" onchange="sCH('${rid}','note',this.value)"></td>
+        <td class="L sel-c"><button onclick="openCatModal('UNIT_HEATER',function(row){_catUH('${rid}',row)},{val:${perUnit},unit:'W',label:'난방능력(대당)'})" style="padding:2px 8px;background:#1d4ed8;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">📋 선정</button></td>
       </tr>`;
     });
     html+=`<tr style="background:#fef9c3">
       <td class="L" colspan="3" style="font-weight:700;background:#fef9c3">합 계</td>
       <td style="text-align:right;font-weight:700;background:#fee2e2">${fW(totH)}</td>
       <td style="text-align:center;font-weight:700;background:#fef9c3">${totCntH} SET</td>
-      <td colspan="6" style="background:#fef9c3"></td>
+      <td colspan="5" style="background:#fef9c3"></td>
     </tr>`;
     html+=`</tbody></table></div></div></div>`;
     // 유니트히터 상세 카드 (read-only)
@@ -4262,7 +4259,7 @@ function _renderCapCalc(){
       <th>층</th><th>장비번호</th><th style="text-align:left">실명</th><th>수량</th>
       <th>열손실량(W)</th><th>종류 / EDR(㎡)<br><span style="font-weight:400;font-size:8px">(온수만 · 450kcal/㎡h)</span></th>
       <th>선정용량(W)</th><th>선정주수(쪽)</th>
-      <th>모델</th><th>소비전력<br>(kW)</th><th>전압(V)</th><th>규격</th>
+      <th>소비전력<br>(kW)</th><th>전압(V)</th><th>규격</th>
       <th style="text-align:left">비고</th>
     </tr></thead><tbody>`;
     rooms.forEach((r,idx)=>{
@@ -4292,11 +4289,10 @@ function _renderCapCalc(){
           ${suggestCap>0?`<br><span style="font-size:8px;color:#64748b">▶ ${fW(suggestCap)}</span>`:''}
         </td>
         <td><input type="text" value="${esc(r.capH.sections||'')}" placeholder="쪽" style="width:50px" onchange="sCH('${rid}','sections',this.value)"></td>
-        <td class="C"><button onclick="openCatModal('RADIATOR',function(row){_catRAD('${rid}',row)},{val:${hl!==null?Math.round(hl/cntR):0},unit:'W',label:'난방능력(대당)'})" style="padding:2px 8px;background:#1d4ed8;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">📋 선정</button></td>
         <td class="C" style="font-size:10px">${pwKw}</td>
         <td class="C" style="font-size:10px">${r.capH.volt2!=null?r.capH.volt2:'—'}</td>
         <td class="C" style="font-size:10px">${r.capH.spec?esc(r.capH.spec):'—'}</td>
-        <td class="L"><input type="text" value="${esc(r.capH.note||'')}" style="width:80px" onchange="sCH('${rid}','note',this.value)"></td>
+        <td class="L sel-c"><button onclick="openCatModal('RADIATOR',function(row){_catRAD('${rid}',row)},{val:${hl!==null?Math.round(hl/cntR):0},unit:'W',label:'난방능력(대당)'})" style="padding:2px 8px;background:#1d4ed8;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px">📋 선정</button></td>
       </tr>`;
     });
     html+=`<tr style="background:#fef9c3">
@@ -4304,7 +4300,7 @@ function _renderCapCalc(){
       <td style="text-align:right;font-weight:700;background:#fee2e2">${fW(totH)}</td>
       <td style="background:#fef9c3"></td>
       <td style="text-align:right;font-weight:700;background:#fef9c3">${fW(totSel)}</td>
-      <td colspan="6" style="background:#fef9c3"></td>
+      <td colspan="5" style="background:#fef9c3"></td>
     </tr>`;
     html+=`</tbody></table></div><div style="font-size:9px;color:#64748b;margin-top:4px">※ 예열은 조기 기동으로 해결 · 보정계수 1.0(전기식·표준 조건)</div></div></div>`;
     // 라디에이터 상세 카드 (read-only)
