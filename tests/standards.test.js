@@ -305,7 +305,7 @@ ok(/기구 최대 물소비량 6 L 초과/.test(app.bpUnit('f2',13)[1]),'13 L �
 ok(src.includes("bpUnit(k,BP_FLUSH_KDS[k]?defP('flush_'+k,BP_FLUSH_KDS[k]):defWT(k+'l',dl))"),'행 선택에 물탱크 1회 사용량(15·6 L)을 쓰지 않음');
 
 console.log('CH-20261123-01 2-11 · 2-12 · 2-13 · U2');
-ok(src.split('FAN SYSTEM EFFECT (팬 시스템 효과)').length===3&&src.includes('filtPa+sysPa, sf=sub*0.1')&&src.includes('louT+filtT+sysPa;'),'ESP 표 2곳에 시스템 효과 수동 칸 · 소계 포함');
+ok(src.split("'FAN SYSTEM EFFECT'+espDn").length===3&&!src.includes('(팬 시스템 효과)')&&src.includes('filtPa+sysPa, sf=sub*0.1')&&src.includes('louT+filtT+sysPa;'),'ESP 표 2곳에 시스템 효과 수동 칸 · 소계 포함');
 // CH-20261124-02 — 빨간 경고 → 회색 안내, 「제조사 자료 없음」 선택 시 계산서에 한 줄
 ok(src.includes('저온 난방능력 미입력 — 정격(외기 7 ℃) 기준 판정')&&src.includes('미입력 — 정격(외기 7 ℃) 기준 판정</span>'),'PAC · EHP 실외기 저온능력 미입력 안내 (기준 코드 없이)');
 ok(!src.includes('제상·저온 능력 미반영'),'빨간 경고 문구 삭제');
@@ -332,7 +332,7 @@ ok(src.includes('background:#eff6ff;border:1.5px solid #2563eb'),'연한 파랑 
 ok(!src.includes('← 위생배관 ①')&&!src.includes("defP('sanQ'"),'부스터 위생배관 Q·H 칸 삭제 (2026-11-24, 이 탭이 산정)');
 ok(src.includes('const Qlpm=Qgen+Qcont;')&&src.includes("(parseFloat(selHStored)||0):Htot;"),'Q = 표 3.5 + 연속부하, H = H1~H5 합');
 ok(src.includes('유량 계산 — WSFU → 표 3.5 동시사용유량')&&src.includes("'WSFU = '+fW(wsfu)+' → 표 3.5 '+fW(fr.row)+' 적용 → '")&&src.includes('<div class="no-print" style="font-size:9.5px;color:#64748b">(참고) 종전 방식 시간평균 × 3배'),'WSFU 식 · 표 3.5 근거 · 참고 비교 한 줄');
-{const ord=['DUCT','FITTINGS','DIFF.&amp;GRILLE','V.D','F.D','LOUVER','FILTER','FAN SYSTEM EFFECT (팬 시스템 효과)'],no='①②③④⑤⑥⑦⑧';
+{const ord=['DUCT','FITTINGS','DIFF.&amp;GRILLE','V.D','F.D','LOUVER','FILTER','FAN SYSTEM EFFECT'],no='①②③④⑤⑥⑦⑧';
  const chk=part=>{let at=0;return ord.every((n,k)=>{let i=part.indexOf(n+"'+espDn('"+no[k]+"')",at); if(i<0) i=part.indexOf(n+"${espDn('"+no[k]+"')}",at);if(i<0)return false;at=i;return true;});};
  const a=src.indexOf('function espHTML'), b=src.indexOf('const espSub=');
  ok(chk(src.slice(a,a+6000)),'전열교환기 ESP 줄 순서 · ← 덕트설계 ①~⑧');
@@ -401,7 +401,7 @@ ok(src.includes('zoom:.6')&&!src.includes('.lec{background:#fff;border:1px solid
 ok(!src.includes("${esc(r.capV.model)}</div>`:'')}</td>")&&!/<th style="background:#f(0fdf4|8fafc)">/.test(src),'선정 장비 모델명·연한 머리칸 없음 (CH-20261124-06)');
 // ── 2026-11-26 수정 대기 목록 일괄 (CH-20261125-01 · 11-26 순서 · 36건 대조 빠진 것) ──────
 ok(src.includes("const ESP_APPROX=['ductLen','ductPa','diffEa','diffPa','vdEa','vdPa','louEa','louPa'];")&&src.includes('개략값 기준 · 덕트설계 값 입력 후 확정')&&src.includes('espMarkRows(cc)'),'ESP 기본값 흐리게 · 개략값 판정');
-ok(src.includes('OA·EA 포함 값 — 2026-11-25 이전에 옮긴 값은 다시 옮길 것')&&!src.includes('B.D.D'),'전열교환기 DUCT 안내 · B.D.D 넣지 않음(사용자 결정)');
+ok(src.includes('OA·EA 포함 값</span>')&&!src.includes('2026-11-25 이전에 옮긴 값')&&!src.includes('B.D.D'),'전열교환기 DUCT 안내(옛 값 재이관 문구 삭제, 12-08 10차) · B.D.D 넣지 않음(사용자 결정)');
 ok((src.match(/;padding-left:12px">(?:전열교환기 장비 |FAN |장비 )상세 사양/g)||[]).length===5,'상세 사양 제목을 표 글자와 같은 위치로');
 ok(!src.includes('참고 (위생배관 값 우선)')&&!/L\/회 행'/.test(src)&&!src.includes("주방싱크(가정용) 행'"),'부스터 「참고」「행」 문구 삭제');
 ok(src.includes('H<sub>1</sub> 마찰손실<span')&&src.includes('PIPE SIZE ← 위생배관 MAIN 관경을 옮겨 적는다'),'H1·H3·H5·펌프 관경 받는 칸 표시');
@@ -436,5 +436,12 @@ ok(!src.includes('냉방 미적용</div>')&&!src.includes('난방 미적용</div
  for(const t of ['항온항습기 선정(C.T.H.U)','패키지 에어컨 선정(P.A.C)','시스템 에어컨 선정(E.H.P)','유니트 히터 선정(U.H)','라디에이터 선정(RADIATOR)','전열교환기 선정(H.V.U)','FAN 선정 (DUCT IN-LINE)','급탕 가열기 선정','물탱크(WATER STORAGE TANK) 선정','부스터 펌프(Booster Pump) 선정']) ok(fe.includes(t),'용량계산서 항목 '+t);
  ok(!/AC-\d{3}/.test(fe.replace(/^\s*\/\/.*$/mg,''))&&!fe.includes('B.D.D'),'2.3·2.4 문구에 AC 번호·B.D.D 없음');
  ok(fe.includes("if(!list.length) return;")&&fe.includes("if(!sec[g].length) return;"),'쓰지 않는 장비·절은 목차와 출력에서 빠짐');}
+// ── 2026-12-08 사용자 10차 ──────
+ok(!src.includes('wsFormula')&&!src.includes("<div>WSFU = ${"),'부스터 WSFU 전개 줄 삭제 (7차 11번 누락분)');
+ok(src.includes(`+'<table class="eqw">'+tHead+(heavyUsed`)&&/H\('2\.1\.11'[^\n]*<table class="eqw">/.test(src)&&!src.includes('table.eqw th:first-child{width:16%}'),'2.1.x 표 열 폭 균등');
+ok(src.includes("const I=(f,v,u,w,lab)=>")&&!src.includes("'+arguments[4]+'"),'PAC 사양 항목명 undefined 수정');
+ok(src.includes('#cc .card:has(+ .card){break-after:page}'),'계산표 뒤 상세 사양 같은 쪽에 이어서');
+ok(src.includes('  :is(#tab0,#tab1,#tab2,#tab3) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border:0 !important}'),'출력 때 입력칸 테두리 숨김 (화면 규칙과 같은 우선순위)');
+ok(src.includes('<div class="lec-g" ')&&src.includes(':is(#lcc,#rpt) .lec-g thead th{text-align:center !important}'),'부하계산서 가운데 선 한 줄 · 머리줄 가운데');
 console.log(`\n${pass} 통과 / ${fail} 실패`);
 process.exit(fail?1:0);

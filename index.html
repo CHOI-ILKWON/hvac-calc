@@ -192,16 +192,16 @@ td input:focus,td select:focus{outline:none;border-color:var(--bl)}
 #rpt table.dl td{border:0;padding:.6mm 2mm;text-align:left;white-space:nowrap}
 #rpt table.dl td.k{min-width:42mm}
 #rpt table.dl td.c{width:4mm;text-align:center}
-#rpt table.dl td.v{min-width:30mm;text-align:right}
+#rpt table.dl td.v{text-align:left}   /* 2026-12-08 10차 — 값은 콜론 바로 뒤 (FAN 카드 모양) */
 #rpt table.dl.hd td.v{text-align:left}
-#rpt table.dl td.n{text-align:right;min-width:16mm}
+#rpt table.dl td.n{text-align:left}
 #rpt table.dl td.m{min-width:30mm}
 #rpt table.dl td.r{text-align:right}
 #rpt table.dl.hd{margin-left:0}
 #rpt table.dl.hd td.k{min-width:30mm}
 #rpt table.dl.sel{margin:2mm 0 3mm 18mm;background:#ffff00}
 #rpt table.dl.sel td{background:#ffff00}
-#rpt table.dl.sel td.v{text-align:right}
+#rpt table.dl.sel td.v{text-align:left}
 #rpt table.dl tr.sumln td{border-top:1px solid #000}
 #rpt .hl,#rpt td.hlc{background:#ffff00;font-weight:700;padding:0 2mm}
 #rpt .sub-t{margin:3mm 0 1.5mm}
@@ -298,7 +298,6 @@ table.gt{border-collapse:collapse;width:100%}
 #std-view tr.grp td{text-align:left;font-weight:700;border-top:2px double #000 !important}
 #std-view tr.sub td{text-align:left;font-weight:700}
 #std-view table.eqw,#rpt table.eqw{table-layout:fixed}
-#std-view table.eqw th:first-child,#rpt table.eqw th:first-child{width:16%}
 #std-view td.nb212 input{border:0;background:transparent;font:inherit}
 #std-view .rpt-src{margin:3px 0 4px 2px}
 #std-view .rpt-note{display:flex;flex-wrap:wrap;gap:2px 22px;margin:3px 0}
@@ -313,17 +312,30 @@ table.gt{border-collapse:collapse;width:100%}
 #lcc .lec td[title],#lcc .lec td[title] span{font-size:11.5px !important;letter-spacing:-.2px}
 #lcc .lec .src-badge{display:none}
 #tab3 table.spec-t{border-collapse:collapse;margin:4px 0 2px 6px}
+#tab3 table.fan-t td{white-space:normal;word-break:keep-all}   /* 천정형·벽부형·루프팬 표 — 열 폭 고정, 넘치면 줄바꿈 (2026-12-08 10차) */
 #tab3 table.spec-t td{border:0 !important;padding:2px 4px;background:none !important}
-#tab3 table.spec-t td.sk{width:150px;text-align:left}
+#tab3 table.spec-t td.sk{width:150px;min-width:150px;text-align:left;white-space:nowrap}
 #tab3 table.spec-t td.sc{width:14px;text-align:center}
-#tab3 table.spec-t td.sv{text-align:right;min-width:120px}
-#tab3 table.spec-t td.su{text-align:left;width:50px;color:#475569 !important}
-#tab3 table.spec-t td.sg{font-weight:700;padding-top:8px !important}
+#tab3 table.spec-t td.sv{text-align:left;font-weight:700;padding-right:2px}
+#tab3 table.spec-t td.su{text-align:left;width:auto;color:#475569 !important}
+/* 2026-12-08 사용자 10차 — 상세 사양은 FAN 카드 모양: · 항목 : 값(콜론 바로 뒤, 굵게) 단위, 줄마다 옅은 구분선 */
+#tab3 table.spec-t{width:100%}
+#tab3 table.spec-t tr:not(:has(td.sg)) td{border-bottom:1px solid #f1f5f9 !important}
+#tab3 table.spec-t td.sk::before{content:'·';font-weight:700;color:#1e3a5f;display:inline-block;width:14px}
+#tab3 table.spec-t td.su{width:99%}
+#tab3 table.spec-t td.sv input{text-align:left !important;font-weight:700 !important}
+#tab3 table.spec-t td.sg{font-weight:700;padding-top:8px !important;text-align:left !important}
 #tab3 .spec-n{font-size:11px !important;margin:4px 0 0 6px}
 #tab3 .spec-card{border:1px solid #cbd5e1;padding:8px 12px;background:#fff !important;max-width:560px}
 #tab3 .spec-hd{display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:4px;margin-bottom:4px}
 #tab3 .spec-hd span{color:#475569 !important}
 #lcc .lec td[colspan],#lcc .lec .lec-h td{text-align:left !important}   /* 3차 — 구분 제목·소계·합계 글자와 머리 정보는 왼쪽 */
+/* 2026-12-08 사용자 10차 — 냉방·난방 사이 선 한 줄, 구분 제목 글자 크기 = 항목 글자, 머리줄 가운데 */
+:is(#lcc,#rpt) .lec-g>div:first-child table :is(th,td):last-child{border-right:0 !important}
+:is(#lcc,#rpt) .lec-g>div:last-child table :is(th,td):first-child{border-left:0 !important}
+:is(#lcc,#rpt) .lec-g thead th{text-align:center !important}
+#lcc .lec td.sh{font-size:13px !important;letter-spacing:0}
+#rpt .lec td.sh{font-size:13.5px !important;letter-spacing:0}
 #lcc .lsum{max-width:1200px;margin:0 auto 30px}
 #lcc .lsum h3{font-size:16px !important;font-weight:700;margin:0 0 8px}
 #lcc .lsum table{border-collapse:collapse;width:100%}
@@ -374,7 +386,7 @@ table.gt{border-collapse:collapse;width:100%}
   .lec:last-child{break-after:auto}
 
   /* ── 용량계산서: 카드당 1페이지 ── */
-  #cc .card{break-after:page}
+  #cc .card:has(+ .card){break-after:page}   /* 2026-12-08 10차 — 계산표 바로 뒤 상세 사양은 이어서 (전열교환기처럼) */
   .cap-card{break-after:page;page-break-inside:avoid}
   .cap-card:last-child{break-after:auto}
   .cap-pac-card,.cap-cth-card{break-after:page}
@@ -395,7 +407,8 @@ table.gt{border-collapse:collapse;width:100%}
   :is(#tab0,#tab1,#tab2,#tab3) :is(button,.btn,.x-del,.nt-i,.rd-aside){display:none !important}
   :is(#tab0,#tab1,#tab2,#tab3) select{appearance:none;-webkit-appearance:none}
   #tab3 td.sel-c [style*="color:#dc2626"]{display:none !important}   /* 비고 칸의 「자동 선정 불가」 같은 화면 안내는 출력하지 않음 */
-  :is(#tab0,#tab1,#tab2,#tab3) :is(input,select,textarea){border:0 !important}
+  /* 화면의 옅은 입력칸 테두리 규칙(:not([type=…]) 때문에 우선순위가 높음)과 같은 선택자로 덮어야 출력에서 지워진다 (2026-12-08) */
+  :is(#tab0,#tab1,#tab2,#tab3) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border:0 !important}
   :is(#tab0,#tab1,#tab2,#tab3) input::placeholder,:is(#tab0,#tab1,#tab2,#tab3) textarea::placeholder{color:transparent}
   :is(#tab0,#tab1,#tab2,#tab3) :is(th,td.pk,.lec [style*="background"],.lsum .sum,.lsum tr.tot td){-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body[print-mode="project"] #tab0 .paper{max-width:none;padding:0}
@@ -1298,7 +1311,7 @@ function sCP(rid,f,v){const r=STATE.rooms.find(x=>x.id===rid);if(r)pacObj(r)[f]=
 // PAC 장비 사양 — 견본 형식. 항목명 폭 통일 · 「:」 한 자리 · 값 오른쪽 · 단위 칸 (2026-12-07 사용자 4차 ⑥)
 //   DRAIN · WATER · 실외기 FAN MOTOR 는 카탈로그에 칸이 없어 직접 입력 (카탈로그 업데이트 대기)
 function pacSpecHTML(pc,rid,cnt){
-  const I=(f,v,u,w)=>'<tr><td class="sk">'+arguments[4]+'</td><td class="sc">:</td><td class="sv"><input type="text" value="'+esc(v==null?'':String(v))+'" style="width:'+(w||110)+'px;text-align:right" onchange="sCP(\''+rid+'\',\''+f+'\',this.value);renderCapCalc()"></td><td class="su">'+(u||'')+'</td></tr>';
+  const I=(f,v,u,w,lab)=>'<tr><td class="sk">'+lab+'</td><td class="sc">:</td><td class="sv"><input type="text" value="'+esc(v==null?'':String(v))+'" style="width:'+(w||110)+'px;text-align:right" onchange="sCP(\''+rid+'\',\''+f+'\',this.value);renderCapCalc()"></td><td class="su">'+(u||'')+'</td></tr>';
   const row=(lab,f,v,u,w)=>I(f,v,u,w,lab);
   const G=t=>'<tr><td colspan="4" class="sg">☞ '+t+'</td></tr>';
   return '<table class="spec-t">'
@@ -2168,7 +2181,7 @@ function renderRoomDetail(){
       +'<td>'+num(dr.h,"sDr('"+d+"','h',parseFloat(this.value)||0);renderRoomDetail()")+'</td>'
       +'<td>'+num(dr.n,"sDr('"+d+"','n',Math.max(0,parseFloat(this.value)||0));renderRoomDetail()",{step:1,min:0})+'</td>'
       +'<td class="au C">'+(wallOn(r,d)?f1(wallNetA(r,d)):(lg?'<span style="color:#c2410c">계산 제외</span>':'—'))+'</td>'
-      +'<td class="C">'+(wallOn(r,d)?'<button class="ri-d" title="이 방위에 크기가 다른 창·문 줄 추가" style="border:none;background:none;color:#2563eb" onclick="envAdd(\'x\',\''+d+'\')">+</button>':'')+'</td></tr>'
+      +'<td class="C">'+'<button class="ri-d" title="'+(wallOn(r,d)?'이 방위에 크기가 다른 창·문 줄 추가':'외벽 길이를 먼저 넣으세요')+'" style="border:none;background:none;color:'+(wallOn(r,d)?'#2563eb':'#cbd5e1')+'" onclick="envAdd(\'x\',\''+d+'\')">+</button></td></tr>'
       +envXOf(r,d).map(x=>xRow(d,x)).join('');};
   const iwRow=n=>{const iw=r['iw'+n];
     return '<tr><td class="C" style="font-weight:700">내벽 ('+n+')</td>'
@@ -2501,8 +2514,8 @@ function renderLoadCalc(){
     const DIRS=['N','E','S','W'], DK={N:'북',E:'동',S:'남',W:'서'};   // 2026-12-07 사용자 3차 — 용어 한글
 
     // ── Section headers ────────────────────────────────────────
-    const sHC=(txt)=>`<tr><td colspan="6" title="${String(txt).replace(/<[^>]+>/g,' ').replace(/"/g,'')}" style="background:#dce8dc;font-weight:700;color:#1e3a5f;padding:1px 5px;font-size:8px;border-bottom:1px solid #b0ccb0">${txt}</td></tr>`;
-    const sHH=(txt)=>`<tr><td colspan="3" title="${String(txt).replace(/<[^>]+>/g,' ').replace(/"/g,'')}" style="background:#dce8dc;font-weight:700;color:#1e3a5f;padding:1px 5px;font-size:8px;border-bottom:1px solid #b0ccb0">${txt}</td></tr>`;
+    const sHC=(txt)=>`<tr><td colspan="6" class="sh" title="${String(txt).replace(/<[^>]+>/g,' ').replace(/"/g,'')}" style="background:#dce8dc;font-weight:700;color:#1e3a5f;padding:1px 5px;font-size:8px;border-bottom:1px solid #b0ccb0">${txt}</td></tr>`;
+    const sHH=(txt)=>`<tr><td colspan="3" class="sh" title="${String(txt).replace(/<[^>]+>/g,' ').replace(/"/g,'')}" style="background:#dce8dc;font-weight:700;color:#1e3a5f;padding:1px 5px;font-size:8px;border-bottom:1px solid #b0ccb0">${txt}</td></tr>`;
 
     // ── Cooling row helpers ────────────────────────────────────
     const cRow=(label,basis0,vals,basis=cn?'':basis0)=>
@@ -2662,7 +2675,7 @@ function renderLoadCalc(){
   </tr>
 </table>
 
-<div style="display:grid;grid-template-columns:11fr 9fr;width:100%">
+<div class="lec-g" style="display:grid;grid-template-columns:11fr 9fr;width:100%">
 
   <div style="border-right:1px solid #999;min-width:0;overflow:hidden">
   ${`<table style="width:100%;border-collapse:collapse;table-layout:fixed">
@@ -3033,26 +3046,26 @@ function rptCore(){
    +'<tr><th>℃DB</th><th>%RH</th><th>℃DB</th><th>%RH</th><th>냉방</th><th>난방</th><th>환기</th></tr></thead>'+t212+'</table>'
    +(legend.length?'<div class="rpt-note">'+legend.map(k=>'<span>· '+k+' : '+RPT_LEGEND[k]+'</span>').join('')+'</div>':'')
    +H('2.1.3','유리를 통한 일사취득열량 (W/㎡)')
-   +'<table>'+tHead.replace('구 분','방 위')+D.map(d=>'<tr><td>'+d+'</td>'+SR[d].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'
+   +'<table class="eqw">'+tHead.replace('구 분','방 위')+D.map(d=>'<tr><td>'+d+'</td>'+SR[d].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'
    +src('에너지 절약을 위한 건물의 부위별 성능 및 설비기준(한국동력자원연구소) 표 5-2 · 공기조화 위생공학 편람 표 2-16 (축열 반영)')
    +H('2.1.4','구조체의 상당온도차 (℃, 실내 26℃ 기준)')
    +'<table class="eqw">'+tHead+(heavyUsed?cltdRows('외벽(중량)',CLTD_WALL_HEAVY):'')+(lightUsed?cltdRows('외벽(경량)',CLTD_WALL_LIGHT):'')
      +'<tr><td class="L">지 붕</td>'+CLTD_ROOF.map(x=>'<td>'+x+'</td>').join('')+'</tr></table>'
    +src('에너지 절약을 위한 건물의 부위별 성능 및 설비기준(한국동력자원연구소) 표 5-2')
    +H('2.1.5','열관류율 (W/㎡·K)')
-   +'<table><tr><th>부 위</th><th>열관류율</th><th>비 고</th></tr>'
+   +'<table class="eqw"><colgroup><col style="width:25%"><col style="width:25%"><col style="width:50%"></colgroup><tr><th>부 위</th><th>열관류율</th><th>비 고</th></tr>'
    +[['외 벽',U.wall,'외기 직접'],['지 붕',U.roof,'최상층'],['창',U.win,''],['문',U.door,'외기 직접'],['바 닥',uFloor('soil'),'외기 간접'],['바 닥',uFloor('outdoor'),'외기 직접'],['내 벽',IW_U,'콘크리트 200 양면미장']].map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td></tr>').join('')+'</table>'
    +src('건축물의 에너지절약설계기준 [별표1] '+z+' (내벽 제외)')
-   +(ppl.size?H('2.1.6','인체에서의 발생 열량')+'<table><tr><th>작업 상태</th><th>실 온 (℃)</th><th>현 열 (W/인)</th><th>잠 열 (W/인)</th></tr>'
+   +(ppl.size?H('2.1.6','인체에서의 발생 열량')+'<table class="eqw"><tr><th>작업 상태</th><th>실 온 (℃)</th><th>현 열 (W/인)</th><th>잠 열 (W/인)</th></tr>'
      +[...ppl.values()].map(x=>'<tr><td>'+x.lb+'</td><td>'+x.t+'</td><td>'+x.s+'</td><td>'+x.l+'</td></tr>').join('')+'</table>'+src('건축기계설비 설계기준(2010) 표 2.32'):'')
-   +H('2.1.7','조명 부하')+'<table><tr><th>실 용 도</th><th>조 명 (W/㎡)</th></tr>'+[...lt.values()].map(x=>'<tr><td>'+esc(x.lb)+'</td><td>'+x.w+'</td></tr>').join('')+'</table>'
+   +H('2.1.7','조명 부하')+'<table class="eqw"><colgroup><col style="width:25%"><col style="width:75%"></colgroup><tr><th>실 용 도</th><th>조 명 (W/㎡)</th></tr>'+[...lt.values()].map(x=>'<tr><td>'+esc(x.lb)+'</td><td>'+x.w+'</td></tr>').join('')+'</table>'
    +src('KS A 3011 조도기준 — 설계 조도(lx) ÷ LED 광효율 50 lm/W')
      .replace('</div>',nti('예: 300 lx ÷ 50 = 6 W/㎡. 가이드북 표 2-12 의 20~30 W/㎡ 는 형광등 시절 값이라 쓰지 않음')+'</div>')
-   +(t218?H('2.1.8','환기 횟수')+'<table><colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup><tr><th>실 명</th><th>환기 횟수</th><th>외기량</th></tr>'+t218+'</table>'+src('건축기계설비 설계기준(2010) 표 4.5 · 외기량 25 ㎥/h·인 : 기계설비 기술기준'):'')
-   +H('2.1.9','침입 외기 (환기 횟수법)')+'<table><tr><th>외기에 면한 외벽 수</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>환기 횟수 (회/h)</td><td>0.5</td><td>0.6</td><td>0.8</td><td>1.0</td></tr></table>'
-   +(t2110?H('2.1.10','실별 발열량')+'<table><tr><th>실 명</th><th>장비 발열량 (kW)</th><th>비 고</th></tr>'+t2110+'</table>'
+   +(t218?H('2.1.8','환기 횟수')+'<table class="eqw"><tr><th>실 명</th><th>환기 횟수</th><th>외기량</th></tr>'+t218+'</table>'+src('건축기계설비 설계기준(2010) 표 4.5 · 외기량 25 ㎥/h·인 : 기계설비 기술기준'):'')
+   +H('2.1.9','침입 외기 (환기 횟수법)')+'<table class="eqw"><tr><th>외기에 면한 외벽 수</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>환기 횟수 (회/h)</td><td>0.5</td><td>0.6</td><td>0.8</td><td>1.0</td></tr></table>'
+   +(t2110?H('2.1.10','실별 발열량')+'<table class="eqw"><tr><th>실 명</th><th>장비 발열량 (kW)</th><th>비 고</th></tr>'+t2110+'</table>'
      +'<div class="rpt-src no-print">'+nti('기본값 산출 — 전기실 27 kW/실 = 몰드변압기 2,000 kVA × 2 손실(부하율 70 %) 22.7 kW + MCC·배전반 4 kW · 중앙제어실 22 kW/실 = DCS 캐비닛 12~15대 × 1.5 kW + 콘솔 2~4 kW · 사무실 4 W/㎡ = 노트북 40 W ÷ 10 ㎡/인. 전기팀·벤더 자료를 받으면 실 상세에서 입력값으로 바꿈')+'</div>':'')
-   +H('2.1.11','방위 계수 (난방)')+'<table><tr><th>방 위</th><th>N</th><th>E</th><th>S</th><th>W</th><th>지 붕</th></tr><tr><td>계 수</td>'+D.map(d=>'<td>'+DIR_HF[d].toFixed(1)+'</td>').join('')+'<td>'+DIR_HF_ROOF.toFixed(1)+'</td></tr></table>'
+   +H('2.1.11','방위 계수 (난방)')+'<table class="eqw"><tr><th>방 위</th><th>N</th><th>E</th><th>S</th><th>W</th><th>지 붕</th></tr><tr><td>계 수</td>'+D.map(d=>'<td>'+DIR_HF[d].toFixed(1)+'</td>').join('')+'<td>'+DIR_HF_ROOF.toFixed(1)+'</td></tr></table>'
    +src('건축기계설비 설계기준(2010) 표 2.36')
    +H('2.1.12','안전율')+'<div class="kv"><span></span>냉 · 난방 부하 10 % (외기 부하 제외)</div>';
   return {std,hdr1,hdr2,t22};
@@ -3203,14 +3216,14 @@ function espHTML(r){
     :'<span style="color:#94a3b8">위 표의 「정압(Pa)」 칸에 카탈로그 기외정압을 넣으면 판정합니다</span>';
   return `<div style="padding:0 14px 12px"><div style="font-weight:700;font-size:10px;color:#1e3a5f;margin-bottom:6px;border-bottom:1px solid #1e3a5f;padding-bottom:3px">EXTERNAL STATIC PRESSURE (급기·배기 중 큰 쪽)<span class="no-print" style="font-weight:400;font-size:9px;color:#94a3b8;margin-left:8px">덕트설계 앱과 최종 연동할 것</span></div>
     <table class="esp-t"><colgroup><col style="width:190px"><col><col style="width:16px"><col style="width:64px"><col style="width:26px"></colgroup><tbody>
-    ${row('DUCT'+espDn('①'),`${inp('ductLen',ductLen,42,'m')} m &times; ${inp('ductPa',ductPa,42,'Pa/m')} Pa/m <span class="no-print" style="font-size:8px;color:#b45309">OA·EA 포함 값 — 2026-11-25 이전에 옮긴 값은 다시 옮길 것</span>`,ductT)}
+    ${row('DUCT'+espDn('①'),`${inp('ductLen',ductLen,42,'m')} m &times; ${inp('ductPa',ductPa,42,'Pa/m')} Pa/m <span class="no-print" style="font-size:8px;color:#b45309">OA·EA 포함 값</span>`,ductT)}
     ${row('FITTINGS'+espDn('②'),`DUCT &times; ${inp('fitPct',fitPct,42,'%')} %`,fittT)}
     ${row('DIFF.&amp;GRILLE'+espDn('③'),`${inp('diffEa',diffEa,32,'EA')} EA${ep} &times; ${inp('diffPa',diffPa,42,'Pa')} Pa/EA <span class="no-print" style="font-size:8px;color:#94a3b8">유효풍속 동압×3 · RC35 급기 12 / 배기 17</span>`,diffT)}
     ${row('V.D'+espDn('④'),`${inp('vdEa',vdEa,32,'EA')} EA${ep} &times; ${inp('vdPa',vdPa,42,'Pa')} Pa/EA`,vdT)}
     ${row('F.D'+espDn('⑤'),`${inp('fdPa',fdPa,55,'Pa')} Pa`,fdPa)}
     ${row('LOUVER'+espDn('⑥'),`${inp('louEa',louEa,32,'EA')} EA${ep} &times; ${inp('louPa',louPa,42,'Pa')} Pa/EA`,louT)}
     ${row('FILTER'+espDn('⑦'),`${inp('filtPa',filtPa,55,'Pa')} Pa <span class="no-print" style="font-size:9px;color:#94a3b8">내장 필터 제외</span>`,filtPa)}
-    ${row('FAN SYSTEM EFFECT (팬 시스템 효과)'+espDn('⑧'),`${inp('sysPa',sysPa,55,'Pa')} Pa <span class="no-print" style="font-size:9px;color:#94a3b8">수동 입력 — 팬 흡입·토출 연결부 손실</span>`,sysPa)}
+    ${row('FAN SYSTEM EFFECT'+espDn('⑧'),`${inp('sysPa',sysPa,55,'Pa')} Pa <span class="no-print" style="font-size:9px;color:#94a3b8">수동 입력 — 팬 흡입·토출 연결부 손실</span>`,sysPa)}
     <tr class="es"><td class="ek" colspan="2">소 계</td><td class="eq">=</td><td class="ev">${f1(sub)}</td><td class="eu">Pa</td></tr>
     <tr><td class="ek" colspan="2">SAFETY FACTOR 10 %</td><td class="eq">=</td><td class="ev">${f1(sf)}</td><td class="eu">Pa</td></tr>
     <tr class="et"><td class="ek" colspan="2">필요 기외정압 (50 Pa 올림)</td><td class="eq">=</td><td class="ev">${sel}</td><td class="eu">Pa</td></tr>
@@ -3761,13 +3774,13 @@ function _renderCapCalc(){
           +'<td style="padding:3px 6px;border:1px solid #e2e8f0;text-align:center">'+esc(f?.name||'—')+'</td>'
           +'<td style="padding:3px 6px;border:1px solid #e2e8f0;text-align:center">'+esc(r.name)+'</td>'
           +'<td style="padding:3px 6px;border:1px solid #e2e8f0;text-align:center"><input type="number" value="'+(r.capC.cnt||1)+'" min="1" style="width:38px;padding:2px 3px;border:1px solid #cbd5e1;border-radius:3px;font-size:10px;font-family:inherit;text-align:center" onchange="sCC(\''+rid+'\',\'cnt\',parseInt(this.value)||1)"></td>'
-          +'<td style="padding:3px 6px;border:1px solid #e2e8f0;text-align:center"><input type="text" value="'+esc(r.capC.tag||autoTag)+'" style="width:100px;padding:2px 3px;border:1px solid #cbd5e1;border-radius:3px;font-size:10px;font-family:inherit" onchange="sCC(\''+rid+'\',\'tag\',this.value)"></td>'
+          +'<td style="padding:3px 6px;border:1px solid #e2e8f0;text-align:center"><input type="text" value="'+esc(r.capC.tag||autoTag)+'" title="'+esc(r.capC.tag||autoTag)+'" style="width:130px;padding:2px 3px;border:1px solid #cbd5e1;border-radius:3px;font-size:10px;font-family:inherit" onchange="sCC(\''+rid+'\',\'tag\',this.value)"></td>'
           +'<td style="padding:3px 6px;border:1px solid #e2e8f0;text-align:right;font-weight:600">'+fW(Math.round(mcd))+'</td>'
           +'<td style="padding:3px 6px;border:1px solid #e2e8f0;text-align:right;font-weight:600">'+fW(Math.round(hld))+'</td>'
           // 실내기 사양 컬럼
           +'<td style="padding:2px 4px;border:1px solid #e2e8f0;text-align:center">'
           +'<div style="display:flex;align-items:center;justify-content:center;gap:2px">'
-          +'<input type="text" value="'+esc(r.capC.ehpInType||'')+'" placeholder="형식" style="width:110px;padding:1px 3px;border:1px solid #bfdbfe;border-radius:3px;font-size:9px;font-family:inherit;text-align:center" onchange="sCC(\''+rid+'\',\'ehpInType\',this.value)">'
+          +'<input type="text" value="'+esc(r.capC.ehpInType||'')+'" title="'+esc(r.capC.ehpInType||'')+'" placeholder="형식" style="width:170px;padding:1px 3px;border:1px solid #bfdbfe;border-radius:3px;font-size:9px;font-family:inherit;text-align:center" onchange="sCC(\''+rid+'\',\'ehpInType\',this.value)">'
           +'<button onclick="openCatModal(\'EHP\',function(row){_catEHPRoom(\''+rid+'\',row)},{val:'+Math.round(mcd)+',unit:\'W\',label:\'냉방능력\'})" style="padding:1px 4px;background:#1d4ed8;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:10px;line-height:1.4" title="카탈로그">📋</button>'
           +'</div></td>'
           +'<td style="padding:2px 4px;border:1px solid #e2e8f0;text-align:right;'+inCcBg+'">'
@@ -3777,7 +3790,7 @@ function _renderCapCalc(){
           +'<input type="number" value="'+(r.capC.ehpInHc!=null?r.capC.ehpInHc:'')+'" placeholder="W" style="width:60px;padding:1px 3px;border:1px solid #bfdbfe;border-radius:3px;font-size:9px;font-family:inherit;text-align:right" onchange="sCC(\''+rid+'\',\'ehpInHc\',this.value===\'\'?null:parseInt(this.value));renderCapCalc()">'
           +'</td>'
           +'<td style="padding:2px 4px;border:1px solid #e2e8f0;text-align:right">'
-          +'<input type="number" value="'+(r.capC.ehpInPw!=null?r.capC.ehpInPw:'')+'" placeholder="kW" step="0.001" style="width:50px;padding:1px 3px;border:1px solid #bfdbfe;border-radius:3px;font-size:9px;font-family:inherit;text-align:right" onchange="sCC(\''+rid+'\',\'ehpInPw\',this.value===\'\'?null:parseFloat(this.value))">'
+          +'<input type="number" value="'+(r.capC.ehpInPw!=null?r.capC.ehpInPw:'')+'" placeholder="kW" step="0.001" style="width:62px;padding:1px 3px;border:1px solid #bfdbfe;border-radius:3px;font-size:9px;font-family:inherit;text-align:right" onchange="sCC(\''+rid+'\',\'ehpInPw\',this.value===\'\'?null:parseFloat(this.value))">'
           +'</td>'
           +'<td style="padding:2px 4px;border:1px solid #e2e8f0;text-align:center">'
           +'<input type="text" value="'+esc(r.capC.ehpInVolt||'')+'" placeholder="1×220×60" style="width:85px;padding:1px 3px;border:1px solid #bfdbfe;border-radius:3px;font-size:9px;font-family:inherit;text-align:center" onchange="sCC(\''+rid+'\',\'ehpInVolt\',this.value)">'
@@ -4038,7 +4051,7 @@ function _renderCapCalc(){
                 ${erow('F.D'+espDn('⑤'),`${inp('fdPa',fdPa,55,'Pa')} Pa`,fdT)}
                 ${erow('LOUVER'+espDn('⑥'),`${inp('louEa',louEa,32,'EA')} EA <span style="font-size:8px;color:#94a3b8">최원 경로상</span> &times; ${inp('louPa',louPa,42,'Pa')} Pa/EA`,louT)}
                 ${erow('FILTER'+espDn('⑦'),`${inp('filtPa',filtPa,55,'Pa')} Pa <span class="no-print" style="font-size:9px;color:#94a3b8">말기 압손</span>`,filtT)}
-                ${erow('FAN SYSTEM EFFECT (팬 시스템 효과)'+espDn('⑧'),`${inp('sysPa',sysPa,55,'Pa')} Pa <span class="no-print" style="font-size:9px;color:#94a3b8">수동 입력 — 팬 흡입·토출 연결부 손실</span>`,sysPa)}
+                ${erow('FAN SYSTEM EFFECT'+espDn('⑧'),`${inp('sysPa',sysPa,55,'Pa')} Pa <span class="no-print" style="font-size:9px;color:#94a3b8">수동 입력 — 팬 흡입·토출 연결부 손실</span>`,sysPa)}
                 <tr class="es"><td class="ek" colspan="2">소 계</td><td class="eq">=</td><td class="ev">${f1(espSub)}</td><td class="eu">Pa</td></tr>
                 <tr><td class="ek" colspan="2">SAFETY FACTOR 10 %</td><td class="eq">=</td><td class="ev">${f1(espSF)}</td><td class="eu">Pa</td></tr>
                 <tr class="es"><td class="ek" colspan="2"><b>합 계</b></td><td class="eq">=</td><td class="ev"><b>${f1(espTot)}</b></td><td class="eu">Pa</td></tr>
@@ -4093,7 +4106,8 @@ function _renderCapCalc(){
     const fanCatKey=capTab==='벽부형팬'?'FAN_WALL':capTab==='루프팬'?'FAN_ROOF':'FAN_CEILING';
     const fanCatFn =capTab==='벽부형팬'?'_catFAN_WALL':capTab==='루프팬'?'_catFAN_ROOF':'_catFAN_CEIL';
 
-    let html=`<div class="card"><div class="ch">${capTab} 용량계산서 <button class="btn btS no-print" style="float:right;font-size:10px;padding:2px 8px" onclick="autoSelAll('${capTab}')">↻ 전체 자동 선정</button></div><div class="cb"><div class="tw"><table>
+    let html=`<div class="card"><div class="ch">${capTab} 용량계산서 <button class="btn btS no-print" style="float:right;font-size:10px;padding:2px 8px" onclick="autoSelAll('${capTab}')">↻ 전체 자동 선정</button></div><div class="cb"><div class="tw"><table class="fan-t" style="table-layout:fixed;width:100%">
+    <colgroup><col style="width:44px"><col style="width:110px"><col><col style="width:54px"><col style="width:50px"><col style="width:60px"><col style="width:70px"><col style="width:78px"><col style="width:78px"><col style="width:52px"><col style="width:62px"><col style="width:70px"><col style="width:130px"><col style="width:150px"></colgroup>
     <thead><tr>
       <th>층</th><th>장비번호</th><th>실명</th>
       <th>면적<br>(㎡)</th><th>층고<br>(m)</th><th>체적<br>(㎥)</th><th>환기횟수<br>(회/h)</th>
@@ -4626,7 +4640,7 @@ function _renderCapCalc(){
           <span style="font-weight:700;color:#1e3a5f;min-width:14px">·</span>
           <span style="min-width:150px;color:#334155">${label}</span>
           <span style="color:#94a3b8">:</span>
-          <input type="${type||'text'}" value="${esc(String(val||''))}" placeholder="${ph||''}" style="flex:1;max-width:260px;padding:2px 6px;border:1px solid #e2e8f0;border-radius:3px;font-size:11px;font-family:inherit;text-align:right" onchange="sCHW('${rid}','${fld}',this.value)">
+          <input type="${type||'text'}" value="${esc(String(val||''))}" placeholder="${ph||''}" style="flex:1;max-width:260px;padding:2px 6px;border:1px solid #e2e8f0;border-radius:3px;font-size:11px;font-family:inherit;text-align:left;font-weight:700" onchange="sCHW('${rid}','${fld}',this.value)">
           ${unit?`<span style="font-size:10px;color:#94a3b8;white-space:nowrap">${unit}</span>`:''}
         </div>`;
       html+=`<div style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:20px">
@@ -4748,9 +4762,9 @@ function _renderCapCalc(){
       const nc=(k==='f5')?`<input type="text" value="${esc(wt.f5n||'기타')}" style="width:60px;font-size:11px;border:1px solid #e2e8f0;border-radius:2px;padding:1px 4px;font-family:inherit" onchange="sPWT('f5n',this.value)">`:nm;
       return `<tr>
         <td class="L" style="font-size:11px;padding:3px 8px">${nc}</td>
-        <td style="padding:2px 4px"><input type="number" value="${cnt||''}" min="0" style="width:42px;text-align:right" onchange="sPWT('${k}c',parseFloat(this.value)||0);renderCapCalc()"></td>
-        <td style="padding:2px 4px"><input type="number" value="${lpf}" step="0.1" style="width:55px;text-align:right" onchange="sPWT('${k}l',parseFloat(this.value)||0);renderCapCalc()"></td>
-        <td style="padding:2px 4px"><input type="number" value="${uph||''}" step="0.1" placeholder="${cnt&&!uph?'입력':''}" title="${cnt&&!uph?'시간당 사용횟수를 넣어야 급수량에 들어갑니다':''}" style="width:50px;text-align:right;${cnt&&!uph?'border:1.5px solid #dc2626;background:#fef2f2':''}" onchange="sPWT('${k}u',parseFloat(this.value)||0);renderCapCalc()"></td>
+        <td style="padding:2px 4px;text-align:center"><input type="number" value="${cnt||''}" min="0" style="width:64px;text-align:center" onchange="sPWT('${k}c',parseFloat(this.value)||0);renderCapCalc()"></td>
+        <td style="padding:2px 4px;text-align:center"><input type="number" value="${lpf}" step="0.1" style="width:64px;text-align:center" onchange="sPWT('${k}l',parseFloat(this.value)||0);renderCapCalc()"></td>
+        <td style="padding:2px 4px;text-align:center"><input type="number" value="${uph||''}" step="0.1" placeholder="${cnt&&!uph?'입력':''}" title="${cnt&&!uph?'시간당 사용횟수를 넣어야 급수량에 들어갑니다':''}" style="width:64px;text-align:center;${cnt&&!uph?'border:1.5px solid #dc2626;background:#fef2f2':''}" onchange="sPWT('${k}u',parseFloat(this.value)||0);renderCapCalc()"></td>
         <td style="text-align:right;padding:3px 8px;background:#fef9c3;font-weight:600;font-size:11px">${f1(lph)}</td>
         <td style="padding:2px 4px"><input type="text" value="${esc(wt[k+'note']||'')}" style="width:70px" onchange="sPWT('${k}note',this.value)"></td>
       </tr>`;
@@ -4771,7 +4785,7 @@ function _renderCapCalc(){
         <span style="font-weight:700;color:#1e3a5f;min-width:14px">·</span>
         <span style="min-width:150px;color:#334155">${label}</span>
         <span style="color:#94a3b8">:</span>
-        <input type="${type||'text'}" value="${esc(String(val||''))}" placeholder="${ph||''}" style="flex:1;max-width:260px;padding:2px 6px;border:1px solid #e2e8f0;border-radius:3px;font-size:11px;font-family:inherit;text-align:right" onchange="sPWT('${fld}',this.value)">
+        <input type="${type||'text'}" value="${esc(String(val||''))}" placeholder="${ph||''}" style="flex:1;max-width:260px;padding:2px 6px;border:1px solid #e2e8f0;border-radius:3px;font-size:11px;font-family:inherit;text-align:left;font-weight:700" onchange="sPWT('${fld}',this.value)">
         ${unit?`<span style="font-size:10px;color:#94a3b8;white-space:nowrap">${unit}</span>`:''}
       </div>`;
     let html=`<div style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)">
@@ -4912,7 +4926,6 @@ function _renderCapCalc(){
     const Qlpm=Qgen+Qcont;
     const simT=(wt.simRate!==undefined&&wt.simRate!=='')?(parseFloat(wt.simRate)||0):wtSimRate(totCntBP);
     const QrefOld=totLph*simT/100/60*3;   // (참고) 종전 방식 — 물탱크 탭 급수소요량 × 동시사용률 = 시간평균, × 3 배
-    const wsFormula=FX.map(([k,nm,dl])=>{const cnt=defWT(k+'c',0); if(!cnt) return ''; const [u0]=bpUnit(k,BP_FLUSH_KDS[k]?defP('flush_'+k,BP_FLUSH_KDS[k]):defWT(k+'l',dl)); const uIn=bp['ws_'+k]; const u=(uIn!==undefined&&uIn!=='')?(parseFloat(uIn)||0):u0; if(u==null) return ''; const f34=(mixMode==='cold'&&BP_MIX[k])?' × 3/4':''; return (k==='f5'?(wt.f5n||'기타'):nm.replace(/\(.*\)/,''))+' '+cnt+' × '+u+f34;}).filter(Boolean).join(' + ');
     const t35=(()=>{ if(!fr) return []; const i=BP_T35.findIndex(r=>r[0]===fr.row); const ci=colValve?2:1; const out=[];
       for(let j=i-1;j>=0&&out.length<1;j--) if(BP_T35[j][ci]!=null) out.unshift(BP_T35[j]);
       out.push(BP_T35[i]); for(let j=i+1;j<BP_T35.length&&out.length<3;j++) if(BP_T35[j][ci]!=null) out.push(BP_T35[j]); return out; })();
@@ -4936,7 +4949,7 @@ function _renderCapCalc(){
         <span style="font-weight:700;color:#1e3a5f;min-width:14px">·</span>
         <span style="min-width:150px;color:#334155">${label}</span>
         <span style="color:#94a3b8">:</span>
-        <input class="${val?'':'no-print'}" type="${type||'text'}" value="${esc(String(val||''))}" placeholder="${ph||''}" style="flex:1;max-width:260px;padding:2px 6px;border:1px solid #e2e8f0;border-radius:3px;font-size:11px;font-family:inherit;text-align:right" onchange="sPBP('${fld}',this.value)">${val?'':'<span class="print-only" style="flex:1;max-width:260px;text-align:right">-</span>'}
+        <input class="${val?'':'no-print'}" type="${type||'text'}" value="${esc(String(val||''))}" placeholder="${ph||''}" style="flex:1;max-width:260px;padding:2px 6px;border:1px solid #e2e8f0;border-radius:3px;font-size:11px;font-family:inherit;text-align:left;font-weight:700" onchange="sPBP('${fld}',this.value)">${val?'':'<span class="print-only" style="flex:1;max-width:260px;text-align:left;font-weight:700">-</span>'}
         ${unit?`<span style="font-size:10px;color:#94a3b8;white-space:nowrap">${unit}</span>`:''}
       </div>`;
     let html=`<div style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)">
@@ -4962,8 +4975,7 @@ function _renderCapCalc(){
           <div>
             <div style="font-weight:700;font-size:10px;color:#1e3a5f;margin-bottom:8px;border-bottom:1px solid #1e3a5f;padding-bottom:3px">유량 계산 — WSFU → 표 3.5 동시사용유량</div>
             <div style="font-size:11px;padding:10px 14px;background:#f8fafc;border-radius:4px;display:flex;flex-direction:column;gap:8px">
-              <div>WSFU = ${wsFormula||'—'} = <b>${fW(wsfu)}</b></div>
-              <div>${!fr?'<span style="color:#dc2626">표 3.5 에 맞는 값 없음</span>':'WSFU = '+fW(wsfu)+' → 표 3.5 '+fW(fr.row)+' 적용 → '+(colValve?'세정밸브형':'세정탱크형')+' <b>'+fW(fr.q)+' L/min</b>'}</div>
+                            <div>${!fr?'<span style="color:#dc2626">표 3.5 에 맞는 값 없음</span>':'WSFU = '+fW(wsfu)+' → 표 3.5 '+fW(fr.row)+' 적용 → '+(colValve?'세정밸브형':'세정탱크형')+' <b>'+fW(fr.q)+' L/min</b>'}</div>
               <div class="${Qcont>0?'':'no-print'}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;${Qcont>0?'':'font-size:9.5px;color:#64748b'}">
                 <span>+ 연속사용 부하</span>${inp('qCont',Qcont,60,1)}<span>L/min</span>
                 <span>※ 계속 흐르는 물(냉각탑 보급수·공정수 등) — 없으면 비움. 0 이면 출력하지 않음</span>
