@@ -114,7 +114,7 @@ ok(!/heatHrs/.test(src),'가열시간으로 나누는 식 폐지');
 
 // ── 2026-11-04 급탕 동시사용률 — 학회 설계기준 표 4.5 (2003 ASHRAE) ──────
 console.log('2026-11-04 급탕 동시사용률 표 4.5');
-{const hw={};new Function('g',grab(/const HW_USE=\[[\s\S]*?\]\];/,'HW_USE')+'\ng.T=HW_USE;')(hw);
+{const hw={};new Function('g',grab(/const HW_USE_ALL=\[[\s\S]*?\]\];/,'HW_USE')+'\ng.T=HW_USE_ALL;')(hw);
  const T45={house:[30,0.70],apt:[30,1.25],office:[30,2.00],hotel:[25,0.80],hosp:[25,0.60],factory:[40,1.00],school:[40,1.00],ymca:[40,1.00],gym:[40,1.00]};
  ok(hw.T.length===9,'표 4.5 건물 용도 9종');
  Object.entries(T45).forEach(([k,[p,h]])=>{const r=hw.T.find(x=>x[0]===k);ok(r&&r[2]===p&&r[3]===h,`표 4.5 ${k}: ${r&&r[2]}%·${r&&r[3]} ≠ ${p}%·${h}`);});}
@@ -123,7 +123,7 @@ ok(/storeFactor=defH\('storeFactor',useRowR\[3\]\)/.test(src),'실별 저탕용�
 
 // ── 2026-11-04 표 4.5 기구별 급탕량·보일러 가열능력 ──────
 console.log('2026-11-04 표 4.5 기구별 급탕량');
-{const fx={};new Function('g',grab(/const HW_USE=\[[\s\S]*?\]\];/,'HW_USE')+'\n'+grab(/const FX45=\[[\s\S]*?\]\]\];/,'FX45')+'\ng.U=HW_USE;g.F=FX45;')(fx);
+{const fx={};new Function('g',grab(/const HW_USE_ALL=\[[\s\S]*?\]\];/,'HW_USE')+'\n'+grab(/const FX45=\[[\s\S]*?\]\]\];/,'FX45')+'\ng.U=HW_USE_ALL;g.F=FX45;')(fx);
  const col=k=>fx.U.findIndex(x=>x[0]===k), v=(f,k)=>{const r=fx.F.find(x=>x[0]===f);return r&&r[2][col(k)];};
  ok(fx.F.length===11&&fx.F.every(r=>r[2].length===9),'표 4.5 기구 11종 × 용도 9종');
  ok(JSON.stringify(fx.F.find(x=>x[0]==='sh')[3])==='[0,0,0,0,0,850,850,850,850]','샤워 원래 표 값(850) 보존 표시');
@@ -199,7 +199,7 @@ ok(!/AC-02[268] (2[268]\.|4-)/.test(src),'AC-022·026·028 옛 절 번호 제거
 }
 
 // ── AC-006 외기 직접 문 (2026-11-16) — 별표1 「공동주택 외 — 문」, 당사 부하계산서 DOOR 방식 ──
-{const h={}; new Function('h',[grab(/const UREF = \{[\s\S]*?\n\};/,'UREF'),grab(/function winA\([^\n]*/,'winA'),grab(/function wallH\([^\n]*/,'wallH'),grab(/function doorA\([^\n]*/,'doorA'),
+{const h={}; new Function('h',[grab(/const UREF = \{[\s\S]*?\n\};/,'UREF'),grab(/function _nOf\([^\n]*/,'_nOf'),grab(/function envXOf\([^\n]*/,'envXOf'),grab(/function winA1\([^\n]*/,'winA1'),grab(/function winA\([^\n]*/,'winA'),grab(/function wallH\([^\n]*/,'wallH'),grab(/function doorA\([^\n]*/,'doorA'),
   grab(/function wallNetA\([^\n]*/,'wallNetA'),'h.UREF=UREF;h.winA=winA;h.doorA=doorA;h.wallNetA=wallNetA;'].join('\n'))(h);
  console.log('AC-006 외기 직접 문');
  [['중부1',1.500],['중부2',1.500],['남부',1.800],['제주도',2.200]].forEach(([z,v])=>ok(near(h.UREF[z].door,v,1e-9),`${z} 문 U ${h.UREF[z].door} ≠ 별표1 ${v}`));
@@ -216,7 +216,7 @@ ok(!/AC-02[268] (2[268]\.|4-)/.test(src),'AC-022·026·028 옛 절 번호 제거
  const ht=grab(/DIRS\.forEach\(d=>\{const A=doorA\(room,d\);if\(A>0\)\{const u[^\n]*/,'door heating');
  const cw=grab(/DIRS\.forEach\(d=>\{const wd=room\['wall'\+d\];if\(wallOn\(room,d\)\)\{const netA=wallNetA\(room,d,h\);wc\[d\][^\n]*/,'wall cooling');
  ok(/CLTD_WALL\[d\]\|\|CLTD_WALL\.N\)\[ti\]\+cltdAdj/.test(cl)&&/CLTD_WALL\[d\]\|\|CLTD_WALL\.N\)\[ti\]\+cltdAdj/.test(cw),'문 냉방은 외벽과 같은 CLTD 식');
- const c={}; new Function('c',[grab(/function doorA\([^\n]*/,'doorA'),'const DIRS=["N","E","S","W"],CLTD_WALL={S:[10.1,12,8.5,5.8]},ti=0,cltdAdj=0,dTh=14.6,DIR_HF={N:1.2,E:1.1,S:1.1,W:1.1};',
+ const c={}; new Function('c',[grab(/function _nOf\([^\n]*/,'_nOf'),grab(/function envXOf\([^\n]*/,'envXOf'),grab(/function doorA\([^\n]*/,'doorA'),'const DIRS=["N","E","S","W"],CLTD_WALL={S:[10.1,12,8.5,5.8]},ti=0,cltdAdj=0,dTh=14.6,DIR_HF={N:1.2,E:1.1,S:1.1,W:1.1};',
   'const room={doorS:{w:3,h:3,n:1,u:2.70}};const dc={N:0,E:0,S:0,W:0};',cl,
   'const room2={doorS:{w:4,h:4,n:1,u:2.70}};let hdoor=0,hDir=0;const hdoorD={N:0,E:0,S:0,W:0};',ht.replace(/room\b/g,'room2'),'c.dc=dc.S;c.h=hdoorD.S;'].join('\n'))(c);
  ok(Math.round(c.dc)===245,`문 냉방 ${c.dc} ≠ 계산서 245 W`);
@@ -267,7 +267,7 @@ ok(/tks=wtTanks\(wt\), tW=tks\.reduce/.test(src),'부스터펌프 저수조 총�
 console.log('2026-11-20 저탕탱크 수동 선정');
 ok(/const manCap=parseFloat\(r\.capHW\.storeCap\)>0, selCap=manCap\?parseFloat\(r\.capHW\.storeCap\):autoStoreCap;/.test(src),'수동 선정값 우선');
 ok(/selOK=V<=0\|\|selCap\*HW_EFF\*selCnt>=V/.test(src),'판정 = 공칭 × 0.75 × 수량 ≥ V');
-ok(/필요 공칭 용량 = V/.test(src),'유효율 0.75 역산 표시');
+ok(src.includes('(필요 공칭 ${f1(reqStoreCap)} lit)')&&src.includes('(유효 ${f1(selCap*HW_EFF*selCnt)} lit)'),'유효율 0.75 역산 표시 (12-07 한 줄 「→ 선정 (유효)」)');
 ok(/Math\.ceil\(autoKw\/selCnt\*10\)\/10/.test(src),'소비전력 기본값 = 대당');
 
 
@@ -296,7 +296,7 @@ console.log('CH-20261123-01 1-1 외기 부하 안전율 제외');
  const r2=mkRoom(); r2.capV.effC=60; r2.capV.effH=75; ok(app.calcLE(r2).ervDef===false,'효율 입력 → 경고 없음');
  const r3=mkRoom({oa:false}); const l3=app.calcLE(r3); ok(Math.abs(l3.totalH-l3.hRsh*1.1)<1e-9&&Math.abs(l3.tlh-l3.rlh*1.1)<1e-9,'외기 없는 실은 종전과 같음 (×1.1)');
  ok(Math.abs(app.sfRatioH(r)-le.totalH/le.hRsh)<1e-12&&app.sfRatioH(r)<1.1,'선정 총 여유의 순부하 비율 = 실제 비율 (1.10 아님)');
- ok(src.includes('외기는 안전율 미적용'),'계산서 표시 문구 (기준 코드 없이)');}
+ ok(src.includes('냉 · 난방 부하 10 % (외기 부하 제외)')&&!src.includes('외기는 안전율 미적용'),'계산서 표시 문구 (기준 코드 없이)');}
 
 console.log('CH-20261123-01 2-5 부스터 WSFU 기본 행');
 ok(app.BP_FLUSH_KDS.f2===6&&app.BP_FLUSH_KDS.f3===2,'기본 세정량 = KDS 표 4.4-1 대변기 6 L · 소변기 2 L');
@@ -307,13 +307,13 @@ ok(src.includes("bpUnit(k,BP_FLUSH_KDS[k]?defP('flush_'+k,BP_FLUSH_KDS[k]):defWT
 console.log('CH-20261123-01 2-11 · 2-12 · 2-13 · U2');
 ok(src.split('FAN SYSTEM EFFECT (팬 시스템 효과)').length===3&&src.includes('filtPa+sysPa, sf=sub*0.1')&&src.includes('louT+filtT+sysPa;'),'ESP 표 2곳에 시스템 효과 수동 칸 · 소계 포함');
 // CH-20261124-02 — 빨간 경고 → 회색 안내, 「제조사 자료 없음」 선택 시 계산서에 한 줄
-ok(src.split('저온 난방능력 미입력 — 정격(외기 7 ℃) 기준 판정').length===3,'PAC · EHP 실외기 저온능력 미입력 안내 2곳 (기준 코드 없이)');
+ok(src.includes('저온 난방능력 미입력 — 정격(외기 7 ℃) 기준 판정')&&src.includes('미입력 — 정격(외기 7 ℃) 기준 판정</span>'),'PAC · EHP 실외기 저온능력 미입력 안내 (기준 코드 없이)');
 ok(!src.includes('제상·저온 능력 미반영'),'빨간 경고 문구 삭제');
-ok(src.split('저온능력: 제조사 자료 없음(정격 판정)').length===3&&src.includes("sEZ('+zi+',\\'ltNA\\',this.checked)")&&src.includes("\\'ltNA\\',this.checked);renderCapCalc()"),'「제조사 자료 없음」 선택 2곳 · 계산서 한 줄');
+ok(!src.includes('제조사 자료 없음</label>'),'「제조사 자료 없음」 표시 삭제 (2026-12-07 사용자 5차 ②)');
 ok(/<span style="font-size:9px;color:#94a3b8">저온 난방능력 미입력/.test(src),'안내는 회색 글씨');
 {const r=mkRoom({capH:{radPre:'20',radCor:'0.8'}}); ok(app.radReq(1000,r)===1000,'방열기 = 열손실 그대로 (예열 0 %·보정 1.0 고정, 저장값 무시)');
  ok(!src.includes('예열 가산(%)')&&!src.includes('radWarnOf')&&src.includes('const RAD_DEF={pre:0,cor:1.0};')&&src.includes('※ 예열은 조기 기동으로 해결 · 보정계수 1.0(전기식·표준 조건)'),'예열·보정 열 삭제, 기본값 한 곳, 표 아래 안내');}
-ok(src.includes('⚠ 펌프는 2대 이상이어야 함')&&src.includes("n===1?'펌프는 2대 이상이어야 함'"),'부스터 1대 경고 (선택은 허용)');
+ok(src.includes("'1운전 1예비 (2대)'")&&src.includes("'2운전 1예비 (3대)'")&&src.includes("'3운전 1예비 (4대)'")&&src.includes('Qper=Qlpm/nRun')&&src.includes('KW=(Qper*selHVal)'),'부스터 운전 방식 선택 · 대당 유량 = 전체 ÷ 운전 대수 (12-07 7차)');
 
 console.log('CH-20261123-01 U3 전기실 · 배기량 회/h');
 ok(app.RT.elec.tCtl===true&&app.RT.elec.tMax===40,'전기실 온도감지기 자동운전 채택 · 허용 40 ℃');
@@ -331,9 +331,9 @@ ok(['①\',\'주펌프 대수','②\',\'토출유량 (L/min)','③\',\'저수조
 ok(src.includes('background:#eff6ff;border:1.5px solid #2563eb'),'연한 파랑 바탕 · 파랑 테두리');
 ok(!src.includes('← 위생배관 ①')&&!src.includes("defP('sanQ'"),'부스터 위생배관 Q·H 칸 삭제 (2026-11-24, 이 탭이 산정)');
 ok(src.includes('const Qlpm=Qgen+Qcont;')&&src.includes("(parseFloat(selHStored)||0):Htot;"),'Q = 표 3.5 + 연속부하, H = H1~H5 합');
-ok(src.includes('유량 계산 — WSFU → 표 3.5 동시사용유량')&&src.includes("는 표에 없어 바로 위 ")&&src.includes("' — 표 3.5 에서 읽음'")&&src.includes('(참고) 종전 방식 시간평균 × 3배'),'WSFU 식 · 표 3.5 근거 · 참고 비교 한 줄');
+ok(src.includes('유량 계산 — WSFU → 표 3.5 동시사용유량')&&src.includes("'WSFU = '+fW(wsfu)+' → 표 3.5 '+fW(fr.row)+' 적용 → '")&&src.includes('<div class="no-print" style="font-size:9.5px;color:#64748b">(참고) 종전 방식 시간평균 × 3배'),'WSFU 식 · 표 3.5 근거 · 참고 비교 한 줄');
 {const ord=['DUCT','FITTINGS','DIFF.&amp;GRILLE','V.D','F.D','LOUVER','FILTER','FAN SYSTEM EFFECT (팬 시스템 효과)'],no='①②③④⑤⑥⑦⑧';
- const chk=part=>{let at=0;return ord.every((n,k)=>{const i=part.indexOf(n+'<span style="font-size:8px;color:#94a3b8;font-weight:400"> ← 덕트설계 '+no[k],at);if(i<0)return false;at=i;return true;});};
+ const chk=part=>{let at=0;return ord.every((n,k)=>{let i=part.indexOf(n+"'+espDn('"+no[k]+"')",at); if(i<0) i=part.indexOf(n+"${espDn('"+no[k]+"')}",at);if(i<0)return false;at=i;return true;});};
  const a=src.indexOf('function espHTML'), b=src.indexOf('const espSub=');
  ok(chk(src.slice(a,a+6000)),'전열교환기 ESP 줄 순서 · ← 덕트설계 ①~⑧');
  ok(chk(src.slice(b,b+12000)),'인라인덕트팬 ESP 줄 순서 · ← 덕트설계 ①~⑧');}
@@ -388,9 +388,9 @@ ok(!/CAP_TABS[\s\S]{0,400}k:'EHP실외기'/.test(src)&&src.includes("if(k==='EHP
 ok(!src.includes('작 성</td>')&&!src.includes('${defaultsBlock()}'),'계산서 작성·검토·승인 칸, 기본값 안내 삭제');
 ok(src.includes('function fmtNumInputs(root)')&&src.includes('fmtNumInputs(cc)'),'숫자 입력 천 단위 쉼표');
 ok(src.includes('덕트설계 앱과 최종 연동할 것')&&!src.includes('EXTERNAL STATIC PRESSURE (급기·배기 중 큰 쪽) — ${stageLb()}'),'ESP 기본/실시설계 꼬리표 삭제, 연동 안내');
-ok((src.match(/\$\{dv\('MODEL',r\.capV\.model,''\)\}/g)||[]).length===1&&!src.includes("${selRow('model','MODEL'"),'팬 MODEL 칸 삭제 (전열교환기만 유지)');
-ok(src.includes("(r.capV.maxAf?fW(r.capV.maxAf)+' m³/h':'—')"),'인라인 선정 장비는 ㎥/h 만');
-ok((src.match(/class="card2"/g)||[]).length===3,'팬·유니트히터·라디에이터 상세 카드 한 줄에 두 개');
+ok((src.match(/\$\{dv\('MODEL',r\.capV\.model,''\)\}/g)||[]).length===0&&!src.includes("${selRow('model','MODEL'"),'팬·전열교환기 MODEL 칸 삭제 (12-07 전열교환기도 삭제)');
+ok(!src.includes("(r.capV.maxAf?fW(r.capV.maxAf)+' m³/h':'—')"),'인라인 비고에 최대풍량 없음 (12-07 사용자 6차 ①, 상세 사양 최대풍량 줄에 있음)');
+ok((src.match(/class="card2"/g)||[]).length===4,'팬·유니트히터·라디에이터 상세 카드 한 줄에 두 개');
 ok(src.includes('zoom:.6')&&!src.includes('.lec{background:#fff;border:1px solid #555;border-top:3px solid var(--nv);margin-bottom:32px;width:210mm'),'인쇄 = 화면 폭 그대로 축소');
 {const g0=src.slice(0,src.indexOf('<div class="tp" id="tab4">')).split('\n').length-1, g1=src.slice(0,src.indexOf('<!-- ③ 부하계산서 -->')>0?src.indexOf('<!-- ③ 부하계산서 -->'):src.indexOf('<div class="tp" id="tab2">')).split('\n').length;   // 사용 가이드 탭(적용 기준 표) 줄 범위
  const gEnd=src.slice(0,src.indexOf('</div>',src.indexOf('적용 기준 및 참조 법령'))+6).split('\n').length+40;
@@ -404,12 +404,12 @@ ok(src.includes("const ESP_APPROX=['ductLen','ductPa','diffEa','diffPa','vdEa','
 ok(src.includes('OA·EA 포함 값 — 2026-11-25 이전에 옮긴 값은 다시 옮길 것')&&!src.includes('B.D.D'),'전열교환기 DUCT 안내 · B.D.D 넣지 않음(사용자 결정)');
 ok((src.match(/;padding-left:12px">(?:전열교환기 장비 |FAN |장비 )상세 사양/g)||[]).length===5,'상세 사양 제목을 표 글자와 같은 위치로');
 ok(!src.includes('참고 (위생배관 값 우선)')&&!/L\/회 행'/.test(src)&&!src.includes("주방싱크(가정용) 행'"),'부스터 「참고」「행」 문구 삭제');
-ok(src.includes('H<sub>1</sub> 마찰손실<span')&&src.includes("'← 위생배관 MAIN'"),'H1·H3·H5·펌프 관경 받는 칸 표시');
+ok(src.includes('H<sub>1</sub> 마찰손실<span')&&src.includes('PIPE SIZE ← 위생배관 MAIN 관경을 옮겨 적는다'),'H1·H3·H5·펌프 관경 받는 칸 표시');
 ok(src.includes('${fW(Math.round(t.w*1000))}×${fW(Math.round(t.l*1000))}'),'물탱크 치수 쉼표');
 ok(src.includes('압력 검토는 위생배관 앱 한 곳에서 한다. 밸브 앱은 P_max 만 받는다.'),'안내 탭 새 순서');
 // ── 2026-12-04 화면도 출력 견본처럼 (사용자 0~10번) ──────
 ok(/:is\(#tab0,#tab1,#tab2,#tab3\) :is\(input[^{]*\{border:0 !important/.test(src),'0 입력칸 테두리 없음');
-ok(src.includes('<th>1.1 과 업 명</th>')&&src.includes('<th>발 주 처</th>')&&src.includes('<th>1.2 위 &nbsp; 치</th>')&&src.includes('<th>1.3 목 &nbsp; 적</th>')&&src.includes('<th>작 성 일</th>'),'1 설계개요 순서 과업명·발주처·위치·목적·작성일');
+ok(src.includes('<th>1.1 과 업 명</th>')&&!src.includes('<th>발 주 처</th>')&&src.includes('<th>1.2 위 &nbsp; 치</th>')&&src.includes('<th>1.3 목 &nbsp; 적</th>')&&src.includes('<th>작 성 일</th>'),'1 설계개요 순서 과업명·위치(발주처 없음)·위치·목적·작성일');
 ok(src.includes('<th>구 분</th><th>지 역</th><th>건구온도')&&src.includes('<tr><th>단열 지역구분</th><th>외벽 기준값'),'2 외기조건 표 + 단열 기준값 표');
 ok(src.includes('<th style="width:24%">건물 이름</th><th style="width:24%">건물 구조</th><th style="width:16%">층</th><th style="width:12%">층고 (m)</th><th>비 고</th>')&&src.includes("'<td rowspan=\"'+n+'\">'"),'3 건물·층 표 (건물 칸 묶음)');
 ok(src.includes('function renderStdView(){')&&src.includes("if(i===0) renderStdView();")&&src.includes('<div id="std-view"></div>'),'4·6 ① 탭에 2.1.2~2.1.12');
@@ -417,7 +417,7 @@ ok(src.includes('body[print-mode="roomlist"] .print-room-page{zoom:.8}')&&src.in
 ok(src.includes('<div class="lsum"><h3>부하 요약표')&&src.includes('<th>냉방 W/㎡</th>')&&src.includes('<th>가습 (kg/h)</th>'),'7·10 부하 요약표 = 웹앱 내용 그대로, 출력 모양');
 ok(src.includes('body[print-mode="load"] #lcc .lec{width:1440px;max-width:none;zoom:.49;margin:0}'),'8 부하계산서 세로 실당 1쪽');
 ok(src.includes('tidyNotes(cc); }')&&src.includes('function tidyNotes(root){'),'10 안내 글 ⓘ 로 접기');
-ok(!src.includes('<th>장비선정</th>')&&!src.includes('선정 장비</th>')&&!src.includes('<th>형식/TYPE</th>')&&(src.match(/<td class="L sel-c">/g)||[]).length===5&&!src.includes('r.capV.note||capTab')&&!src.includes("r.capV.note||'인라인덕트팬'"),'장비선정은 비고 칸으로, 비고 기본 글 지움');
+ok(!src.includes('<th>장비선정</th>')&&!src.includes('선정 장비</th>')&&!src.includes('<th>형식/TYPE</th>')&&(src.match(/<td class="[LC] sel-c">/g)||[]).length===5&&!src.includes('r.capV.note||capTab')&&!src.includes("r.capV.note||'인라인덕트팬'"),'장비선정은 비고 칸으로, 비고 기본 글 지움');
 // ── 2026-12-04 계산서 출력 (견본 KL-HV-CA-0001 형식) ──────
 ok(src.includes('<button class="tb" onclick="switchTab(5)">⑥ 계산서 출력</button>')&&src.includes('<div class="tp" id="tab5">')&&src.includes('if(i===5) renderReport();'),'계산서 출력 탭');
 ok(src.includes('id="p-site"')&&src.includes('id="p-purpose"')&&src.includes("p.site=document.getElementById('p-site').value;")&&src.includes("document.getElementById('p-purpose').value=p.purpose||'';"),'위치·목적 입력칸 저장·불러오기');
