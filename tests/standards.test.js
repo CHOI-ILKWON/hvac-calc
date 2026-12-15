@@ -459,8 +459,8 @@ const ui=(()=>{const vm=require('vm');
   const ctx={console:{log(){},warn(...a){ctx.__warn.push(a.map(String).join(' '));},error(){}},__warn:[],Math,JSON,Date,parseFloat,parseInt,isFinite,isNaN,Number,String,Array,Object,Set,Map,document:doc,
     localStorage:{getItem:()=>null,setItem(){},removeItem(){}},alert(){},confirm:()=>true,navigator:{},location:{},setTimeout(){},clearTimeout(){},addEventListener(){}};
   ctx.window=ctx; vm.createContext(ctx);
-  vm.runInContext(code+'\n;globalThis.__x={calcLE,gV,volH,ventCalcCMH,newRoom,migrateRoom,roomDefaults,supplyKey,supplyLine,rptEquip,loadPtoForm,updP,tab:k=>{capTab=k;_renderCapCalc();return document.getElementById("cc").innerHTML;},get S(){return STATE;},set S(v){STATE=v;}};',ctx);
-  return {a:ctx.__x,els,warn:ctx.__warn};})();
+  vm.runInContext(code+'\n;globalThis.__x={calcLE,gV,volH,ventCalcCMH,newRoom,migrateRoom,roomDefaults,supplyKey,supplyLine,radCap,humAutoOf,fanTag,rptEquip,loadPtoForm,updP,tab:k=>{capTab=k;_renderCapCalc();return document.getElementById("cc").innerHTML;},get S(){return STATE;},set S(v){STATE=v;}};',ctx);
+  return {a:ctx.__x,ctx,els,warn:ctx.__warn};})();
 {const A=ui.a, P0=JSON.stringify(A.S.project), base=()=>({project:{...JSON.parse(P0),hwUse:'factory'},buildings:[{id:'B',name:'동',floors:[{id:'F',name:'1층',height:4.8}]}],rooms:[]});
  const mk=o=>A.migrateRoom(Object.assign({id:'R1',name:'화장실',bldgId:'B',floorId:'F',type:'toilet',width:5,depth:4,height:4.8,ia:0,oa:false,ventACH:15,ve:'천정형팬',san:'전기온수기',ce:'없음',he:'라디에이터',cdb:null,hdb:20,wallS:{len:5}},o));
  // 체적
@@ -500,6 +500,41 @@ const ui=(()=>{const vm=require('vm');
  {A.S=base(); A.S.project.supplyType='direct'; const r=A.rptEquip(); ok(r.toc.length===1&&r.toc[0][0]==='2.4'&&r.html.includes('급수방식 : 수도직결식'),'위생 장비 없음 + 수도직결 → 2.4 한 줄');
   A.S.project.supplyType='booster'; ok(A.rptEquip().toc.length===0,'부스터펌프식 + 장비 없음 → 종전대로 2.4 없음');}
  ok(ui.warn.length===0,'탭 계산 중 오류 없음: '+ui.warn.slice(0,2).join(' | '));
+}
+// ── 2026-12-16 사용자 13차 ──────
+console.log('2026-12-16 13차 계산서 정렬 · 라디에이터 · 전열교환기 정압 · 팬 풍량');
+{const A=ui.a, C=ui.ctx, w0=ui.warn.length, P0=JSON.stringify({...A.S.project,supplyType:'direct'});
+ const mk=o=>A.migrateRoom(Object.assign({id:'R1',name:'실',bldgId:'B',floorId:'F',type:'office',width:5,depth:4,height:3,ia:0,oa:false,ventACH:6,ve:'없음',san:'없음',ce:'없음',he:'없음',cdb:26,crh:50,hdb:20,wallS:{len:5}},o));
+ const set=rs=>{A.S={project:JSON.parse(P0),buildings:[{id:'B',name:'동',floors:[{id:'F',name:'1층',height:3}]}],rooms:rs}; return A.S.rooms;};
+ const cell=(h,k)=>{const m=h.match(new RegExp('☞ '+k+'(?: \\*)?</td><td class="c">:</td><td class="v">(.*?)</td></tr>'));return m?m[1].replace(/<[^>]+>/g,'|').replace(/\|+/g,'|'):null;};
+ // 항온항습기
+ C.catRowsOf=t=>t==='CTH_AIR'?[{'실내기 모델':'K-1','배관(mm)_액관':15.9,'배관(mm)_가스관':22.2}]:null;
+ {const [r]=set([mk({ce:'CTH',he:'CTH'})]); Object.assign(r.capC,{model:'K-1',selC:21000,selH:24000,iaf:4080,iesp:10}); const h=A.rptEquip().html;
+  ok(!h.includes('dl sel')&&(h.match(/class="dl "/g)||[]).length===1,'SELECTION 과 사양이 한 표');
+  ok(cell(h,'COOLING CAP.')==='|21,000|W'&&cell(h,'AIR VOLUME')==='|4,080|CMH','숫자 칸 폭 고정 뒤 단위: '+cell(h,'COOLING CAP.'));
+  ok(cell(h,'ESP')==='|98|Pa','ESP mmAq → Pa 환산: '+cell(h,'ESP')); ok(cell(h,'PIPING')==='LIQUID 15.9 Ø / GAS 22.2 Ø','예전 파일도 배관경 표시: '+cell(h,'PIPING'));
+  ok(cell(h,'HUMIDITY')==='|'+A.humAutoOf(r)+'|kg/h'&&A.tab('장비일람표').includes('가습 '+A.humAutoOf(r)+'kg/h'),'가습량 자동값이 계산서·일람표에');
+  r.capC.humidity='5'; ok(cell(A.rptEquip().html,'HUMIDITY')==='|5|kg/h','가습량 입력값 우선');}
+ C.catRowsOf=()=>null;
+ // 라디에이터
+ {const [r]=set([mk({he:'라디에이터'})]); const row=h=>h.match(/M-HX-RAD-001<\/td>.*?<\/tr>/)[0].replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');
+  const sug=A.radCap(r); ok(sug>0&&sug%500===0&&row(A.rptEquip().html).includes('|-|'+sug.toLocaleString('ko-KR')+'|'+(sug/1000).toFixed(2)+'|-|전기식|'),'선정 전 — 화면 추천값이 계산서에도: '+row(A.rptEquip().html));
+  r.capH.pw=1250; ok(A.radCap(r)===1250&&row(A.rptEquip().html).includes('|1,250|1.25|'),'예전 파일(소비전력만 저장) → 1,250 W');
+  r.capH.pw=null; C._catRAD('R1',{'모델명':'PT-1000','소비전력(W)':1000}); ok(r.capH.selCap===1000&&A.tab('장비일람표').includes('PT-1000 / 1,000 W'),'선정하면 제품 용량이 선정용량');
+  r.capH.radType='water'; const w=row(A.rptEquip().html); ok(/\|\d+\.\d\d\|1,000\|-\|-\|온수식/.test(w),'온수식은 EDR 표시, 동력 없음: '+w);}
+ // 전열교환기
+ const H=(m,q,p,w)=>({'모델명':m,'풍량(m³/h)_강':q,'기외정압(Pa)_강':p,'소비전력(W)_강':w});
+ {C.catRowsOf=t=>t==='HEX'?[H('A20',200,70,85),H('A25',250,110,115)]:null;
+  const [r]=set([mk({ve:'전열교환기',ventACH:3})]); A.tab('전열교환기'); ok(r.capV.model==='A25'&&!r.capV.autoMsg,'자동 선정 — 필요 100 Pa 를 채우는 장비: '+r.capV.model);
+  r.capV.ductLen=5; r.capV.model='';r.capV.saf=0; A.tab('전열교환기'); ok(r.capV.model==='A20'&&/150 Pa 이상인 장비가/.test(r.capV.autoMsg),'맞는 정압이 없으면 풍량만 맞추고 알림: '+r.capV.autoMsg);
+  const h=A.rptEquip().html.replace(/<[^>]+>/g,'|').replace(/\|+/g,'|'); ok(h.includes('|필 요|:|150|Pa|')&&h.includes('|장 비|:|70|Pa|')&&!h.includes('선 정|:'),'계산서 — 필요·장비 정압을 따로'); ok(!h.includes('EPI')&&A.tab('전열교환기').includes('EPI 6번'),'EPI 줄은 화면에만');}
+ // 팬
+ {C.catRowsOf=()=>null; const rs=set([mk({id:'a',name:'천정',ve:'천정형팬'}),mk({id:'b',name:'벽',ve:'벽부형팬'}),mk({id:'c',name:'인',ve:'인라인덕트팬'})]);
+  Object.assign(rs[1].capV,{saf:1470,cnt:2,fno:'Ø250',pw:49}); const h=A.rptEquip().html, row=n=>h.match(new RegExp('<tr>(?:(?!</tr>).)*>'+n+'</td>.*?</tr>'))[0].replace(/<[^>]+>/g,'|').replace(/\|+/g,'|');
+  ok(row('벽').includes('|2,940|2|Ø250|1,470|-|0.049|'),'선정 풍량 = 대당 × 수량, 팬 풍량 = 대당, 정압 없음 「-」: '+row('벽'));
+  ok(rs.map(A.fanTag).join()==='M-AH-003,M-AH-002,M-AH-001'&&row('천정').includes('M-AH-003')&&A.tab('천정형팬').includes('M-AH-003')&&['001','002','003'].every(n=>A.tab('장비일람표').split('"M-AH-'+n+'"').length===2),'팬 번호 — 종류가 달라도 겹치지 않음');
+  rs[1].capV.sp=107; C._catFAN_WALL('b',{'모델명':'X','최대풍량(m³/h)':642,'최대정압(Pa)':'-'}); ok(rs[1].capV.sp==='','정압이 없는 모델로 바꾸면 앞 모델 정압을 지움');}
+ ok(ui.warn.length===w0,'오류 없음: '+ui.warn.slice(w0).join(' | '));
 }
 console.log(`\n${pass} 통과 / ${fail} 실패`);
 process.exit(fail?1:0);
