@@ -372,7 +372,7 @@ ok(src.includes('<th rowspan="2">구분</th><th rowspan="2">방위 · 조건</th
 ok(src.includes("const envBody=D.map(envRow).join('')+[1,2,3,4].filter(n=>n===1||iwShown(r['iw'+n])).map(iwRow).join('')+roofRow+floorRow;"),'기본 줄: 외벽 4 → 내벽 1 → 지붕 → 바닥');
 ok(src.includes("msg='내벽은 4줄까지입니다'"),'내벽 줄 한도 안내');
 // 보충 3 — 천장고 칸은 층고 옆
-ok(src.indexOf('외벽 높이·침기 체적')>0&&src.indexOf("capN('내벽 높이')")>src.indexOf('외벽 높이·침기 체적'),'층고 → 천장고 순, 설명 문구');
+ok(src.indexOf("capN('외벽 높이')")>0&&src.indexOf("capN('내벽 높이·체적(환기·침기)')")>src.indexOf("capN('외벽 높이')"),'층고 → 천장고 순, 설명 문구');
 // 보충 4 — 한 줄로 복사
 ok(src.includes("const oneLine='펌프='+pumpTxt+'; Q='+r1(Qlpm)+' L/min; 총용량='+(tW?r1(tW):'—')+' ㎥; 유효='+(tW?r1(tW*0.8):'—')+' ㎥; 칸='+(tW?kan:'—')+'; H='+r1(selHVal)+' m';")&&src.includes('onclick="copyLine(this)"')&&src.includes('const kan=tW>5?2:1;'),'한 줄로 복사 형식 (칸 = 숫자)');
 
@@ -435,7 +435,7 @@ ok(!src.includes('냉방 미적용</div>')&&!src.includes('난방 미적용</div
  for(const k of ["capOut('esp',rid,","capOut('인라인덕트팬',rid,","capOut('전기온수기',rid,","capOut('물탱크','p',","capOut('부스터펌프','p',"]) ok(src.includes(k),'용량계산서 값 수집 '+k);
  for(const t of ['항온항습기 선정(C.T.H.U)','패키지 에어컨 선정(P.A.C)','시스템 에어컨 선정(E.H.P)','유니트 히터 선정(U.H)','라디에이터 선정(RADIATOR)','전열교환기 선정(H.V.U)','FAN 선정 (DUCT IN-LINE)','급탕 가열기 선정','물탱크(WATER STORAGE TANK) 선정','부스터 펌프(Booster Pump) 선정']) ok(fe.includes(t),'용량계산서 항목 '+t);
  ok(!/AC-\d{3}/.test(fe.replace(/^\s*\/\/.*$/mg,''))&&!fe.includes('B.D.D'),'2.3·2.4 문구에 AC 번호·B.D.D 없음');
- ok(fe.includes("if(!list.length) return;")&&fe.includes("if(!sec[g].length) return;"),'쓰지 않는 장비·절은 목차와 출력에서 빠짐');}
+ ok(fe.includes("if(!list.length) return;")&&fe.includes("if(!sec[g].length&&!ln) return;"),'쓰지 않는 장비·절은 목차와 출력에서 빠짐');}
 // ── 2026-12-08 사용자 10차 ──────
 ok(!src.includes('wsFormula')&&!src.includes("<div>WSFU = ${"),'부스터 WSFU 전개 줄 삭제 (7차 11번 누락분)');
 ok(src.includes(`+'<table class="eqw">'+tHead+(heavyUsed`)&&/H\('2\.1\.11'[^\n]*<table class="eqw">/.test(src)&&!src.includes('table.eqw th:first-child{width:16%}'),'2.1.x 표 열 폭 균등');
@@ -443,5 +443,63 @@ ok(src.includes("const I=(f,v,u,w,lab)=>")&&!src.includes("'+arguments[4]+'"),'P
 ok(src.includes('#cc .card:has(+ .card){break-after:page}'),'계산표 뒤 상세 사양 같은 쪽에 이어서');
 ok(src.includes('  :is(#tab0,#tab1,#tab2,#tab3) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea){border:0 !important}'),'출력 때 입력칸 테두리 숨김 (화면 규칙과 같은 우선순위)');
 ok(src.includes('<div class="lec-g" ')&&src.includes(':is(#lcc,#rpt) .lec-g thead th{text-align:center !important}'),'부하계산서 가운데 선 한 줄 · 머리줄 가운데');
+// ── 2026-12-08 사용자 11차 ──────
+ok(src.includes(`s+='<tr class="sub"><td colspan="'+(cols+1)+'">'+esc(x.f.name)+'</td></tr>'`),'2.1.8·2.1.10 층 줄 표기');
+ok(src.includes(`D.map(d=>'<tr><td>'+lab+' '+d+'</td>'`)&&src.includes(`+'<tr><td>지 붕</td>'+CLTD_ROOF`),'2.1.4 구분 가운데');
+ok(src.includes('white-space:nowrap"><input type="checkbox" style="width:auto;margin:0"'),'난방 시 배기 체크 한 줄');
+ok(src.includes("const fWz=x=>Math.round(+x||0)===0?'-':fW(x);")&&!/const cRow=[^\n]*\n[^\n]*\n[^\n]*\bfW\(vals/.test(src),'부하계산서 0 → -');
+ok(src.includes("${x[1].replace('(','<br>(')}</th>"),'동시사용률 표 일반주택 / (아파트) 두 줄');
+// ── 2026-12-15 사용자 12차 ──────
+console.log('2026-12-15 12차 체적 = 천장고 · 급수 방식');
+// 화면까지 그리는 실행 환경 — id 마다 빈 요소를 주고, 탭·계산서가 만든 HTML 을 그대로 읽는다
+const ui=(()=>{const vm=require('vm');
+  const code=src.match(/<script>\n\/\/ ═+\n\/\/  CONSTANTS[\s\S]*?\n<\/script>/)[0].replace(/^<script>|<\/script>$/g,'').replace(/\ninit\(\);\s*$/,'\n');
+  const els={}, mk=()=>({innerHTML:'',value:'',textContent:'',style:{},dataset:{},classList:{add(){},remove(){},toggle(){},contains:()=>false},querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},setAttribute(){},getAttribute:()=>'',appendChild(){},after(){}});
+  const doc={getElementById:id=>els[id]||(els[id]=mk()),querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},createElement:mk,body:mk(),documentElement:mk()};
+  const ctx={console:{log(){},warn(...a){ctx.__warn.push(a.map(String).join(' '));},error(){}},__warn:[],Math,JSON,Date,parseFloat,parseInt,isFinite,isNaN,Number,String,Array,Object,Set,Map,document:doc,
+    localStorage:{getItem:()=>null,setItem(){},removeItem(){}},alert(){},confirm:()=>true,navigator:{},location:{},setTimeout(){},clearTimeout(){},addEventListener(){}};
+  ctx.window=ctx; vm.createContext(ctx);
+  vm.runInContext(code+'\n;globalThis.__x={calcLE,gV,volH,ventCalcCMH,newRoom,migrateRoom,roomDefaults,supplyKey,supplyLine,rptEquip,loadPtoForm,updP,tab:k=>{capTab=k;_renderCapCalc();return document.getElementById("cc").innerHTML;},get S(){return STATE;},set S(v){STATE=v;}};',ctx);
+  return {a:ctx.__x,els,warn:ctx.__warn};})();
+{const A=ui.a, P0=JSON.stringify(A.S.project), base=()=>({project:{...JSON.parse(P0),hwUse:'factory'},buildings:[{id:'B',name:'동',floors:[{id:'F',name:'1층',height:4.8}]}],rooms:[]});
+ const mk=o=>A.migrateRoom(Object.assign({id:'R1',name:'화장실',bldgId:'B',floorId:'F',type:'toilet',width:5,depth:4,height:4.8,ia:0,oa:false,ventACH:15,ve:'천정형팬',san:'전기온수기',ce:'없음',he:'라디에이터',cdb:null,hdb:20,wallS:{len:5}},o));
+ // 체적
+ A.S=base();
+ const v=o=>{const r=mk(o);return [A.gV(r),A.ventCalcCMH(r),A.calcLE(r).vol,A.calcLE(r).infCMH].map(x=>Math.round(x*100)/100);};
+ const eqA=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ ok(eqA(v({ceilH:3}),[60,900,60,30]),'천장고 3 → 체적 60 · 환기 900 · 침기 30: '+v({ceilH:3}));
+ ok(eqA(v({ceilH:null}),[96,1440,96,48])&&eqA(v({}),v({ceilH:''})),'천장고 없음(예전 파일) → 층고 4.8: '+v({}));
+ ok(eqA(v({ceilH:6}),v({})),'천장고가 층고보다 크면 층고');
+ ok(A.calcLE(mk({ceilH:3})).hwS===A.calcLE(mk({})).hwS&&A.calcLE(mk({})).hwS>0,'외벽 전도는 층고 그대로 (천장고와 무관)');
+ ok(A.calcLE(mk({ceilH:3})).hinf<A.calcLE(mk({})).hinf,'침기 난방부하는 천장고로 줄어듦');
+ A.S=Object.assign(base(),{rooms:[mk({ceilH:3})]});
+ const fan=A.tab('천정형팬'); ok(fan.includes('실높이<br>')&&fan.includes('<td class="au">3</td>')&&!fan.includes('<td class="au">4.8</td>'),'팬 표 높이 열 = 체적에 쓴 높이');
+ const er=A.rptEquip().html; ok(er.includes('<th>실높이</th><th>체 적</th>')&&/<td>20(\.0)?<\/td><td>3<\/td><td>60(\.0)?<\/td>/.test(er),'계산서 팬 표 높이 × 면적 = 체적: '+(er.match(/화장실<\/td>.{0,90}/)||[''])[0]);
+ // 급수 방식
+ const WT={f1c:4,f2c:4,wtW:2,wtL:2,wtH:2,tag:'M-WT-001'}, BP={tag:'M-BP-001',selH:30};
+ const run=t=>{const S=base(); S.rooms=[mk({ceilH:3})]; S.project.wt={...WT}; S.project.bp={...BP}; if(t)S.project.supplyType=t; A.S=S;
+   return {wt:A.tab('물탱크'),bp:A.tab('부스터펌프'),hw:A.tab('전기온수기'),eq:A.tab('장비일람표'),rpt:A.rptEquip(),S};};
+ const old=run(), bo=run('booster'), di=run('direct'), el=run('elevated'), na=h=>/ — 해당 없음/.test(h);
+ ok(A.S.project&&old.rpt.html===bo.rpt.html&&old.eq===bo.eq&&old.wt===bo.wt&&old.bp===bo.bp,'값이 없는 예전 파일 = 부스터펌프식');
+ ok(!na(bo.wt)&&!na(bo.bp)&&bo.eq.includes('M-WT-001')&&bo.eq.includes('M-BP-001')&&bo.rpt.html.includes('물탱크(WATER')&&bo.rpt.html.includes('Booster Pump')&&!bo.rpt.html.includes('급수방식'),'부스터펌프식 — 탭·일람표·계산서 모두 종전대로');
+ ok(na(di.wt)&&na(di.bp)&&!/M-WT-001|M-BP-001/.test(di.eq)&&!/물탱크\(WATER|Booster Pump/.test(di.rpt.html)&&!di.rpt.toc.some(x=>/물탱크|부스터/.test(x[1]))&&di.rpt.html.includes('급수방식 : 수도직결식 (저수조·급수펌프 없음)'),'수도직결식 — 물탱크·부스터 제외, 급수방식 한 줄');
+ ok(!na(el.wt)&&na(el.bp)&&el.bp.includes('양수펌프는 별도 계산')&&el.wt.includes('양수펌프는 별도 계산')&&el.eq.includes('M-WT-001')&&!el.eq.includes('M-BP-001')&&el.rpt.html.includes('물탱크(WATER')&&!el.rpt.html.includes('Booster Pump')&&el.rpt.html.includes('급수방식 : 저수조 + 양수펌프 + 고가수조식'),'고가수조식 — 물탱크만, 양수펌프 안내');
+ ok(old.hw===di.hw&&old.hw===el.hw&&di.rpt.html.includes('급탕 가열기'),'전기온수기는 급수 방식과 무관');
+ // 방식 전환·저장 — 입력값 보존
+ {const S=bo.S; A.S=S; const b4=JSON.stringify([S.project.wt,S.project.bp]), r0=A.rptEquip().html;
+  S.project.supplyType='direct'; A.tab('물탱크'); A.tab('부스터펌프'); A.rptEquip();
+  ok(JSON.stringify([S.project.wt,S.project.bp])===b4,'방식 전환 후 입력값 그대로');
+  const J=JSON.parse(JSON.stringify(S)); A.S=J; ok(A.supplyKey()==='direct','JSON 저장·불러오기에 포함');
+  J.project.supplyType='booster'; ok(A.rptEquip().html===r0,'되돌리면 계산서도 그대로');
+  J.project.supplyType='toString'; ok(A.supplyKey()==='booster','모르는 값 → 부스터펌프식');}
+ // ① 설계개요 선택 칸
+ {A.S=base(); A.S.project.supplyType='elevated'; A.loadPtoForm(); const u=ui.els['p-supply'];
+  ok((u.innerHTML.match(/<option/g)||[]).length===3&&/value="elevated" selected/.test(u.innerHTML),'① 선택 3가지, 저장값 선택');
+  u.value='direct'; A.updP(); ok(A.S.project.supplyType==='direct','① 에서 바꾸면 저장');}
+ // 2.4 에 장비가 하나도 없어도 급수방식 줄은 남는다
+ {A.S=base(); A.S.project.supplyType='direct'; const r=A.rptEquip(); ok(r.toc.length===1&&r.toc[0][0]==='2.4'&&r.html.includes('급수방식 : 수도직결식'),'위생 장비 없음 + 수도직결 → 2.4 한 줄');
+  A.S.project.supplyType='booster'; ok(A.rptEquip().toc.length===0,'부스터펌프식 + 장비 없음 → 종전대로 2.4 없음');}
+ ok(ui.warn.length===0,'탭 계산 중 오류 없음: '+ui.warn.slice(0,2).join(' | '));
+}
 console.log(`\n${pass} 통과 / ${fail} 실패`);
 process.exit(fail?1:0);
