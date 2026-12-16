@@ -534,6 +534,9 @@ console.log('2026-12-16 13차 계산서 정렬 · 라디에이터 · 전열교�
   ok(row('벽').includes('|2,940|2|Ø250|1,470|-|0.049|'),'선정 풍량 = 대당 × 수량, 팬 풍량 = 대당, 정압 없음 「-」: '+row('벽'));
   ok(rs.map(A.fanTag).join()==='M-AH-003,M-AH-002,M-AH-001'&&row('천정').includes('M-AH-003')&&A.tab('천정형팬').includes('M-AH-003')&&['001','002','003'].every(n=>A.tab('장비일람표').split('"M-AH-'+n+'"').length===2),'팬 번호 — 종류가 달라도 겹치지 않음');
   rs[1].capV.sp=107; C._catFAN_WALL('b',{'모델명':'X','최대풍량(m³/h)':642,'최대정압(Pa)':'-'}); ok(rs[1].capV.sp==='','정압이 없는 모델로 바꾸면 앞 모델 정압을 지움');}
+ // 조건표 부하 = 실 전체 (대수로 나누지 않음) — 2026-12-16 사용자
+ for(const k of ['PAC','CTH']){const [r]=set([mk({ce:k,he:k})]); const load=()=>A.rptEquip().html.match(/냉방 용량<\/th>.*?<\/table>/s)[0].match(/<td class="R">[^<]*/g).join();
+  const one=load(); r.capC.cnt=3; r.capH.cnt=3; const h=A.rptEquip().html; ok(/\d W.*\d W/.test(one)&&load()===one&&h.includes('<td>3대 설치</td>')&&!h.includes('대당 ('),k+' 계산서 부하 — 3대여도 실 전체: '+one+' → '+load());}
  ok(ui.warn.length===w0,'오류 없음: '+ui.warn.slice(w0).join(' | '));
 }
 console.log(`\n${pass} 통과 / ${fail} 실패`);

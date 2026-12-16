@@ -2890,14 +2890,14 @@ function rptEquip(){
   const add=(g,t,html)=>sec[g].push({t,html});
   const tailIn=(h,x)=>h.endsWith('</div>')?h.slice(0,-6)+x+'</div>':h+x;   // 끝 문구를 마지막 장비 묶음 안에 둔다(문구만 다음 쪽으로 넘어가지 않게)
 
-  // C.T.H.U · P.A.C — 장비마다 조건표 → SELECTION 한 표(능력 + 사양)
+  // C.T.H.U · P.A.C — 장비마다 조건표(실 전체 부하, 2026-12-16 사용자) → SELECTION 한 표(능력 + 사양)
   const cap=(c,kind,r)=>[li('☞ COOLING CAP.',n0(c.selC),'W'),li('☞ HEATING CAP.',n0(c.selH),'W')].concat(kind==='CTH'?[li('☞ HUMIDITY',e(c.humidity||humAutoOf(r)),'kg/h',1)]:[]);
   const unitPage=(title,list,kind)=>{ if(!list.length) return; let h='';
     list.forEach((x,i)=>{ const r=x.r, c=x.c, pp=kind==='CTH'?cthPipe(c):c;
       h+='<div class="eqb"><table class="dl hd">'+li((i+1)+') 장비 번호','<b>'+e(x.tag)+'</b>')+li('&nbsp;&nbsp;&nbsp;&nbsp;서비스 지역','<b>'+e(loc(r))+'</b>')+'</table>'
        +'<table class="cond"><tr><th rowspan="2">조 건</th><th>여 름</th><th>겨 울</th><th>냉방 용량</th><th>난방 용량</th><th>비 고</th></tr>'
        +'<tr><td>'+(r.cdb!==null?r.cdb+'℃ &nbsp; '+(r.crh??'')+'%':'')+'</td><td>'+(r.hdb!==null?r.hdb+'℃'+(r.hrh!=null?' &nbsp; '+r.hrh+'%':''):'')+'</td>'
-       +'<td class="R">'+(x.perC!=null?fW(x.perC)+' W':'')+'</td><td class="R">'+(x.perH!=null?fW(x.perH)+' W':'')+'</td><td>'+((c.cnt||1)>1?'대당 ('+(c.cnt)+'대)':'')+'</td></tr></table>'
+       +'<td class="R">'+(x.totC!=null?fW(x.totC)+' W':'')+'</td><td class="R">'+(x.totH!=null?fW(x.totH)+' W':'')+'</td><td>'+((c.cnt||1)>1?c.cnt+'대 설치':'')+'</td></tr></table>'
        +'<div class="nt"><b>※ S.F 10% UP</b></div><div class="sub-t">- SELECTION</div>'
        +(kind==='PAC'?dl([...cap(c,kind,r),li('☞ INDOOR UNIT',''),li('&nbsp;&nbsp;&nbsp;TYPE',e(c.inType)),li('&nbsp;&nbsp;&nbsp;AIR VOLUME',n0(c.iaf),'CMH',1),li('&nbsp;&nbsp;&nbsp;ESP',e(c.iesp),'Pa',1),li('&nbsp;&nbsp;&nbsp;FAN MOTOR',e(c.ifm),'kW',1),
             li('☞ OUTDOOR UNIT',''),li('&nbsp;&nbsp;&nbsp;COMPRESSOR',e(c.ocompKw),'kW',1),li('&nbsp;&nbsp;&nbsp;TYPE',e(c.ocompType),'',1),li('&nbsp;&nbsp;&nbsp;AIR VOLUME',n0(c.oaf),'CMH',1),li('&nbsp;&nbsp;&nbsp;FAN MOTOR',e(c.ofm),'kW',1),
@@ -2908,11 +2908,11 @@ function rptEquip(){
           .concat([li('☞ PIPING',e([pp.liq?'LIQUID '+pp.liq+' Ø':'',pp.gas?'GAS '+pp.gas+' Ø':''].filter(Boolean).join(' / ')),'',1),
             li('☞ TOTAL POWER',e(c.pw),'kW',1),li('☞ POWER SOURCE',e(c.volt),''),li("☞ Q'TY",c.cnt||1,'SETS')])))+'</div>'; });
     add('2.3',title,tailIn(h,VN)); };
-  const cth=STATE.rooms.filter(r=>r.ce==='CTH'||r.ve==='항온항습기').map((r,i)=>{ const c=r.capC, n=c.cnt||1, mc=getMaxCool(r), hl=getHeatLoad(r);
-    return {r,c,tag:c.tag||'M-HV-CTH-'+String(i+1).padStart(3,'0'),perC:mc!==null&&r.cdb!==null?Math.round(mc/n):null,perH:hl!==null&&r.he==='CTH'?Math.round(hl/n):null}; });
+  const cth=STATE.rooms.filter(r=>r.ce==='CTH'||r.ve==='항온항습기').map((r,i)=>{ const c=r.capC, mc=getMaxCool(r), hl=getHeatLoad(r);
+    return {r,c,tag:c.tag||'M-HV-CTH-'+String(i+1).padStart(3,'0'),totC:mc!==null&&r.cdb!==null?Math.round(mc):null,totH:hl!==null&&r.he==='CTH'?Math.round(hl):null}; });
   unitPage('항온항습기 선정(C.T.H.U)',cth,'CTH');
-  const pac=STATE.rooms.filter(r=>r.ce==='PAC'||r.he==='PAC').map((r,i)=>{ const c=pacObj(r), n=c.cnt||1, mc=getMaxCool(r), hl=getHeatLoad(r);
-    return {r,c,tag:c.tag||'M-HV-PAC-'+String(i+1).padStart(3,'0'),perC:mc!==null&&r.ce==='PAC'?Math.round(mc/n):null,perH:hl!==null&&r.he==='PAC'?Math.round(hl/n):null}; });
+  const pac=STATE.rooms.filter(r=>r.ce==='PAC'||r.he==='PAC').map((r,i)=>{ const c=pacObj(r), mc=getMaxCool(r), hl=getHeatLoad(r);
+    return {r,c,tag:c.tag||'M-HV-PAC-'+String(i+1).padStart(3,'0'),totC:mc!==null&&r.ce==='PAC'?Math.round(mc):null,totH:hl!==null&&r.he==='PAC'?Math.round(hl):null}; });
   unitPage('패키지 에어컨 선정(P.A.C)',pac,'PAC');
 
   // E.H.P — 실외기(ZONE)별 묶음 표, 가로
