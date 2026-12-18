@@ -2375,7 +2375,7 @@ function calcLE(room){
   // Outside Air(신선외기)는 사무실류(oa:true)에만 적용 — 25㎥/h·인. 기준: AC-017 — 법정 대상 아님.
   //   ASHRAE 62.1 사무실 산식(2.5 L/s·인 + 0.3 L/s·㎡)에 10㎡/인을 넣으면 약 20㎥/h·인 → 25 는 그보다 안전측
   const oaPpl=oaOf(room,area);                   // 신선외기 대상 재실인원 (인) — 기준: AC-007
-  const oaCMH_raw=room.ia>0?oaPpl*oaPP(room):0;          // 신선외기량 (㎥/h), 25㎥/h·인 — 학회 설계기준 4.2 (3) · 4.3 (1) Q = 25 × N (AC-007 Rule 5, 법정 아님)
+  const oaCMH_raw=occDens(room)>0?oaPpl*oaPP(room):0;   // 재실밀도는 ia, 없으면 옛 저장본 od (occDens) — 전에는 ia>0 만 봐서 od 만 있는 옛 JSON 의 외기량이 0 (2026-12-19 H-01). 신선외기량 (㎥/h), 25㎥/h·인 — 학회 설계기준 4.2 (3) · 4.3 (1) Q = 25 × N (AC-007 Rule 5, 법정 아님)
   // ERV 유효전열교환효율: 카탈로그 선정 장비 값(effC/effH %) 우선, 미선정 시 냉방50%/난방70% (보수적 기본값)
   const isERV=room.ve==='전열교환기';
   const ervRecC=isERV?((parseFloat(room.capV?.effC)>0?parseFloat(room.capV.effC):50)/100):0;
