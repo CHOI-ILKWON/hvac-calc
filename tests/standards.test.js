@@ -284,6 +284,14 @@ const app=(()=>{const vm=require('vm');
   return ctx.__x;})();
 const mkRoom=(o)=>{const r=app.roomDefaults(); r.id='T1'; r.width=10; r.depth=10; r.height=3; r.wallS.en=true; r.wallS.len=10; r.winS.w=4; r.winS.h=1.5; Object.assign(r,o||{}); return r;};
 
+console.log('2026-12-19 H-01 옛 저장본(od 만) 외기량');
+{const r=mkRoom(); const ia=r.ia; const base=app.calcLE(r);
+ const old=mkRoom({ia:0,od:1/ia}); const lo=app.calcLE(old);   // 구버전 재실밀도 od = 인/㎡
+ ok(base.oaCMH_raw===250,'새 저장본(ia) 250 ㎥/h 그대로');
+ ok(lo.oaPpl===base.oaPpl&&lo.oaCMH_raw===250,`od 만 있는 옛 저장본도 외기량 250 ㎥/h (전에는 0) — ${lo.oaCMH_raw}`);
+ ok(Math.abs(lo.totalH-base.totalH)<1e-9&&Math.abs(lo.tlh-base.tlh)<1e-9,'옛·새 저장본 부하 같음');
+ const none=mkRoom({ia:0,od:0}); ok(app.calcLE(none).oaCMH_raw===0,'무인실(ia·od 없음) 외기량 0');}
+
 console.log('CH-20261123-01 1-1 외기 부하 안전율 제외');
 {const r=mkRoom(); const le=app.calcLE(r);
  ok(le.oaCMH_raw===250,'사무실 100 ㎡ · 10 ㎡/인 → 10인 × 25 = 250 ㎥/h');
