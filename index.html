@@ -978,6 +978,10 @@ function inlUse(r){ return (r&&r.capV&&r.capV.use==='급기+배기')?'급기+배
 // 팬 기본 장비번호 — 인라인 → 벽부형 → 천정형 → 루프팬 순으로 이어 매긴다 (같은 M-AH 번호가 겹치지 않게, 2026-12-16 13차)
 const FAN_ORD=['인라인덕트팬','벽부형팬','천정형팬','루프팬'];
 function fanTag(r){ return 'M-AH-'+String(FAN_ORD.flatMap(k=>STATE.rooms.filter(x=>x.ve===k)).indexOf(r)+1).padStart(3,'0'); }
+// 같은 실에 같은 장비가 여러 대면 번호 하나 + A, B, C… (예: 4대 = M-HV-PAC-001-A~D). 1대면 붙이지 않는다 (2026-12-24 사용자 확정)
+// 입력칸·저장값은 기본 번호 그대로 두고 표시할 때만 붙인다. 사용자가 번호 칸에 「~」「,」로 직접 묶어 쓴 번호는 그대로 둔다
+function tagSfx(i){ return (i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26); }
+function tagQ(t,q){ t=String(t||''); q=parseInt(q)||1; return q<2||!t||/[~,]/.test(t)?t:t+'-A~'+tagSfx(q-1); }
 function inlKw(c){ return c.mp||(parseFloat(c.pw)>0?String(Math.round(parseFloat(c.pw))/1000):''); }   // 인라인 동력(kW) — 직접 입력, 없으면 카탈로그 소비전력(W)
 function inlTag2(t){ return String(t||'')+'-S'; }   // 급기 팬 기본 장비번호 — 사용자가 고칠 수 있음
 function espDn(n){ return '<span class="no-print" style="font-size:8px;color:#94a3b8;font-weight:400"> ← 덕트설계 '+n+'</span>'; }
@@ -2898,7 +2902,7 @@ function rptEquip(){
   const cap=(c,kind,r)=>[li('☞ COOLING CAP.',n0(c.selC),'W'),li('☞ HEATING CAP.',n0(c.selH),'W')].concat(kind==='CTH'?[li('☞ HUMIDITY',e(c.humidity||humAutoOf(r)),'kg/h',1)]:[]);
   const unitPage=(title,list,kind)=>{ if(!list.length) return; let h='';
     list.forEach((x,i)=>{ const r=x.r, c=x.c, pp=kind==='CTH'?cthPipe(c):c;
-      h+='<div class="eqb"><table class="dl hd">'+li((i+1)+') 장비 번호','<b>'+e(x.tag)+'</b>')+li('&nbsp;&nbsp;&nbsp;&nbsp;서비스 지역','<b>'+e(loc(r))+'</b>')+'</table>'
+      h+='<div class="eqb"><table class="dl hd">'+li((i+1)+') 장비 번호','<b>'+e(tagQ(x.tag,x.c.cnt))+'</b>')+li('&nbsp;&nbsp;&nbsp;&nbsp;서비스 지역','<b>'+e(loc(r))+'</b>')+'</table>'
        +'<table class="cond"><tr><th rowspan="2">조 건</th><th>여 름</th><th>겨 울</th><th>냉방 용량</th><th>난방 용량</th><th>비 고</th></tr>'
        +'<tr><td>'+(r.cdb!==null?r.cdb+'℃ &nbsp; '+(r.crh??'')+'%':'')+'</td><td>'+(r.hdb!==null?r.hdb+'℃'+(r.hrh!=null?' &nbsp; '+r.hrh+'%':''):'')+'</td>'
        +'<td class="R">'+(x.totC!=null?fW(x.totC)+' W':'')+'</td><td class="R">'+(x.totH!=null?fW(x.totH)+' W':'')+'</td><td>'+((c.cnt||1)>1?c.cnt+'대 설치':'')+'</td></tr></table>'
@@ -2925,7 +2929,7 @@ function rptEquip(){
     const inZ=new Set(Z.flatMap(x=>x.rs.map(r=>r.id))), rest=ehpR.filter(r=>!inZ.has(r.id)); if(rest.length) Z.push({z:{},zi:-1,rs:rest});
     let body='', tq=0,tc=0,th=0;
     Z.forEach(({z,zi,rs})=>{ rs.forEach((r,ri)=>{ const c=r.capC, q=c.cnt||1, mc=getMaxCool(r), hl=r.he==='EHP'?getHeatLoad(r):null; tq+=q; tc+=mc||0; th+=hl||0;
-        body+='<tr><td>'+e(flN(r))+'</td><td class="L">'+e(r.name)+'</td><td>'+q+'</td><td>'+e(c.tag||(zi>=0?'M-HV-EHP-'+String(zi+1).padStart(2,'0')+'-'+String(ri+1).padStart(2,'0'):''))+'</td>'
+        body+='<tr><td>'+e(flN(r))+'</td><td class="L">'+e(r.name)+'</td><td>'+q+'</td><td>'+e(tagQ(c.tag||(zi>=0?'M-HV-EHP-'+String(zi+1).padStart(2,'0')+'-'+String(ri+1).padStart(2,'0'):''),q))+'</td>'
           +'<td class="R">'+n0(mc)+'</td><td class="R">'+n0(hl)+'</td><td>'+e(c.ehpInType)+'</td><td class="R">'+n0(c.ehpInCc)+'</td><td class="R">'+n0(c.ehpInHc)+'</td><td>'+e(c.ehpInPw)+'</td><td>'+e(c.ehpInVolt)+'</td>'
           +(ri===0?'<td rowspan="'+rs.length+'" class="R">'+n0(z.ouCc)+'</td><td rowspan="'+rs.length+'" class="R">'+n0(z.ouHc)+'</td><td rowspan="'+rs.length+'">'+e([z.ouPwC,z.ouPwH].filter(x=>x!=null&&x!=='').join(' / '))+'</td><td rowspan="'+rs.length+'">'+e(z.ouVolt)+'</td><td rowspan="'+rs.length+'">'+(zi>=0?e(z.ouTag||'M-HV-EHP-OU-'+String(zi+1).padStart(3,'0'))+'<br>(실외기)':'')+'</td>':'')+'</tr>'; }); });
     add('2.3','시스템 에어컨 선정(E.H.P)','<table class="t22 ehp"><thead><tr><th rowspan="2">층</th><th rowspan="2">실 명</th><th rowspan="2">수량</th><th rowspan="2">장비 번호</th><th rowspan="2">냉방부하<br>(W)</th><th rowspan="2">난방부하<br>(W)</th><th colspan="5">실 내 기</th><th colspan="4">실 외 기</th><th rowspan="2">비 고</th></tr>'
@@ -2935,7 +2939,7 @@ function rptEquip(){
   // 유니트 히터 — 집계표 + 장비별 사양
   const uh=STATE.rooms.filter(r=>r.he==='유니트히터');
   if(uh.length){ let t='',tH=0,tN=0,d='';
-    uh.forEach((r,i)=>{ const c=r.capH, q=c.cnt||1, hl=getHeatLoad(r), per=hl!==null?Math.round(hl/q):null, tag=c.tag||'M-HX-'+String(i+1).padStart(3,'0'); tH+=hl||0; tN+=q;
+    uh.forEach((r,i)=>{ const c=r.capH, q=c.cnt||1, hl=getHeatLoad(r), per=hl!==null?Math.round(hl/q):null, tag=tagQ(c.tag||'M-HX-'+String(i+1).padStart(3,'0'),q); tH+=hl||0; tN+=q;
       t+='<tr><td>'+e(flN(r))+'</td><td>'+e(tag)+'</td><td class="L">'+e(r.name)+'</td><td class="R">'+n0(hl)+'</td><td>'+q+'</td><td class="R">'+n0(per)+'</td><td></td></tr>';
       d+='<div class="eqb">'+dl([li('('+(i+1)+') 장비 번호','<b>'+e(tag)+'</b>'),li('- 서비스 지역',e(loc(r))),li('◆ MODEL',e(c.model),'',1),li("◆ Q'TY",q,'SETS'),
         li('◆ HEATING CAP.',n0(c.capW),'W',1),li('◆ FAN POWER',e(c.fp),'kW',1),li('◆ POWER SOURCE',e(c.volt),'')])+'</div>'; });
@@ -2946,7 +2950,7 @@ function rptEquip(){
   const rad=STATE.rooms.filter(r=>r.he==='라디에이터');
   if(rad.length){ let t='';
     rad.forEach((r,i)=>{ const c=r.capH, q=c.cnt||1, hl=getHeatLoad(r), req=hl!==null?radReq(hl):null;
-      t+='<tr><td>'+e(flN(r))+'</td><td>'+e(c.tag||'M-HX-RAD-'+String(i+1).padStart(3,'0'))+'</td><td class="L">'+e(r.name)+'</td><td>'+q+'</td><td class="R">'+n0(req)+'</td><td>'+(c.radType==='water'&&req!==null?(req/q/523).toFixed(2):'-')+'</td>'
+      t+='<tr><td>'+e(flN(r))+'</td><td>'+e(tagQ(c.tag||'M-HX-RAD-'+String(i+1).padStart(3,'0'),q))+'</td><td class="L">'+e(r.name)+'</td><td>'+q+'</td><td class="R">'+n0(req)+'</td><td>'+(c.radType==='water'&&req!==null?(req/q/523).toFixed(2):'-')+'</td>'
         +'<td class="R">'+n0(radCap(r)||'')+'</td><td>'+(radKw(r)||'-')+'</td><td>'+e(c.sections||'-')+'</td><td>'+(c.radType==='water'?'온수식':'전기식')+'</td></tr>'; });
     add('2.3','라디에이터 선정(RADIATOR)','<table class="lst"><tr><th>층</th><th>장비 번호</th><th>실 명</th><th>수 량</th><th>열손실량<br>(W)</th><th>EDR<br>(㎡)</th><th>선정 용량<br>(W)</th><th>동 력<br>(kW) *</th><th>선정쪽수<br>(쪽)</th><th>비 고</th></tr>'+t+'</table>'+VN); }
 
@@ -2955,7 +2959,7 @@ function rptEquip(){
   const vRow=(r,ach,calc,sel)=>'<tr><td>'+e(flN(r))+'</td><td class="L">'+e(r.name)+'</td><td>'+f1(gA(r))+'</td><td>'+e(volH(r))+'</td><td>'+f1(gV(r))+'</td><td>'+(+ach>0?e(ach):'-')+'</td><td class="R">'+fW(calc)+'</td><td class="R">'+n0(sel)+'</td></tr>';
   const erv=STATE.rooms.filter(r=>r.ve==='전열교환기');
   if(erv.length){ let h='';
-    erv.forEach((r,i)=>{ const c=r.capV, q=c.cnt||1, calc=ventCalcCMH(r), tag=c.tag||'M-AH-ERV-'+String(i+1).padStart(3,'0');
+    erv.forEach((r,i)=>{ const c=r.capV, q=c.cnt||1, calc=ventCalcCMH(r), tag=tagQ(c.tag||'M-AH-ERV-'+String(i+1).padStart(3,'0'),q);
       h+='<div class="eqb"><div class="sub-t">'+(i+1)+') '+e(loc(r))+' &nbsp; <span class="hl">ITEM NO : '+e(tag)+'</span></div>'+ventTbl(vRow(r,r.ventACH,calc,c.saf?c.saf*q:''),null)
         +espBlock((C['esp']||{})[r.id],null,c.sp||0)
         +'<div class="sub-t">♣ SELECTION</div>'+dl([li('◆ TYPE',e(VENT_TYPE['전열교환기']||'')),li('◆ SPEC.',(c.saf?fW(c.saf)+' CMH':'')+(c.sp?' × '+c.sp+' Pa':'')+(c.mp?' × '+e(c.mp)+' kW':''),'',1),li('◆ POWER SOURCE',e(c.volt)),li("◆ Q'TY",q,'SET')])+'</div>'; });
@@ -2964,7 +2968,7 @@ function rptEquip(){
   if(inl.length){ let h='';
     inl.forEach((x,i)=>{ const r=x.r, c=r.capV, q=c.cnt||1, ach=c.ventACH!==undefined?c.ventACH:r.ventACH;
       const sx=inlUse(r)==='급기+배기';
-      h+='<div class="eqb"><div class="sub-t">'+(i+1)+') '+e(loc(r))+' &nbsp; <span class="hl">ITEM NO : '+e(x.tag)+(sx?' (배기) · '+e(c.tag2||inlTag2(x.tag))+' (급기)':'')+'</span></div>'+ventTbl(vRow(r,ach,x.calcCMH,x.autoSaf*q),null)
+      h+='<div class="eqb"><div class="sub-t">'+(i+1)+') '+e(loc(r))+' &nbsp; <span class="hl">ITEM NO : '+e(tagQ(x.tag,q))+(sx?' (배기) · '+e(tagQ(c.tag2||inlTag2(x.tag),q))+' (급기)':'')+'</span></div>'+ventTbl(vRow(r,ach,x.calcCMH,x.autoSaf*q),null)
         +espBlock(x.esp,x.selEspVal)
         +'<div class="sub-t">♣ FAN SELECTION</div>'+dl([li('◆ TYPE','DUCT IN-LINE'+(c.ftype?' · '+e(c.ftype):'')),li('◆ SIZE',c.fno?e(c.fno)+' mm':'','',1),li('◆ SPEC.',fW(x.autoSaf)+' CMH × '+fW(+x.selEspVal||x.esp.sel)+' Pa'+(inlKw(c)?' × '+e(inlKw(c))+' kW':''),'',1),li('◆ POWER SOURCE',e(c.volt)),li("◆ Q'TY",sx?q+' × 2 (급기 · 배기)':q,'SET')])+'</div>'; });
     add('2.3','FAN 선정 (DUCT IN-LINE)',tailIn(h,VN)); }
@@ -2972,7 +2976,7 @@ function rptEquip(){
   const FK=[['벽부형팬','WALL FAN'],['천정형팬','CEILING FAN'],['루프팬','ROOF FAN']].filter(([k])=>STATE.rooms.some(r=>r.ve===k));
   if(FK.length){ let t='';
     FK.forEach(([k,lb])=>STATE.rooms.filter(r=>r.ve===k).forEach((r,i)=>{ const c=r.capV, q=c.cnt||1, calc=ventCalcCMH(r), sel=parseFloat(c.saf)||Math.ceil(calc/q/100)*100;   // 대당
-      t+='<tr><td>'+e(flN(r))+'</td><td>'+e(c.tag||fanTag(r))+'</td><td class="L">'+e(r.name)+'</td><td>'+f1(gA(r))+'</td><td>'+e(volH(r))+'</td><td>'+f1(gV(r))+'</td><td>'+e(r.ventACH)+'</td><td class="R">'+fW(calc)+'</td><td class="R">'+fW(sel*q)+'</td>'
+      t+='<tr><td>'+e(flN(r))+'</td><td>'+e(tagQ(c.tag||fanTag(r),q))+'</td><td class="L">'+e(r.name)+'</td><td>'+f1(gA(r))+'</td><td>'+e(volH(r))+'</td><td>'+f1(gV(r))+'</td><td>'+e(r.ventACH)+'</td><td class="R">'+fW(calc)+'</td><td class="R">'+fW(sel*q)+'</td>'
         +'<td>'+q+'</td><td>'+(c.fno?(/^[ØΦφ]/.test(c.fno)?'':'Ø')+e(c.fno):'')+'</td><td class="R">'+fW(sel)+'</td><td>'+e(c.sp||'-')+'</td><td>'+(c.pw!=null&&c.pw!==''?((parseFloat(c.pw)||0)/1000).toFixed(3):'')+'</td><td>'+lb+'</td></tr>'; }));
     add('2.3',FK.map(x=>x[1]).join(' & ')+' 선정','<table class="t22 fan"><thead><tr><th rowspan="2">층</th><th rowspan="2">장비 번호</th><th rowspan="2">실 명</th><th>면 적</th><th>실높이</th><th>체 적</th><th>환기 횟수</th><th>풍 량</th><th>선정 풍량</th><th colspan="5">팬 선 정</th><th rowspan="2">비 고</th></tr>'
       +'<tr><th>㎡</th><th>m</th><th>㎥</th><th>회/h</th><th>CMH</th><th>CMH</th><th>수 량</th><th>사이즈 *</th><th>풍량(CMH)</th><th>정압(Pa)</th><th>동력(kW) *</th></tr></thead>'+t+'</table>'+VN,true); }
@@ -2990,7 +2994,7 @@ function rptEquip(){
         +'<tr><td class="k">- 시간당 급탕량 (Qh)</td><td>Qh = '+f1(x.totLph)+' lit/h × '+x.simRate+' %</td><td class="c">=</td><td class="n">'+f1(x.Qh)+'</td><td class="u">lit/h</td></tr>'
         +'<tr><td class="k">- 저탕량 (V)</td><td>V = '+f1(x.Qh)+' lit/h × '+x.storeFactor+'</td><td class="c">=</td><td class="n"><span class="hl">'+f1(x.V)+'</span></td><td class="u">lit (유효)</td></tr>'
         +'<tr><td class="k">- 가열능력</td><td>'+f1(x.Qh)+' lit/h × ('+x.tHot+' − '+x.tCold+') ℃ × 1.163 / 1000</td><td class="c">=</td><td class="n">'+x.autoKw+'</td><td class="u">kW</td></tr></table>'
-        +dl([li('◆ 장비 번호','<b>'+e(x.tag)+'</b>'),li('◆ 저탕 용량',x.selCap,'lit (유효율 '+Math.round(x.eff*100)+' %)'),li('◆ 규 격',e(c.dims),'',1),li('◆ 소비전력',e(c.kw),'kW',1),li('◆ 전 원',e(c.volt)),li('◆ 수 량',x.selCnt,'EA')])+'</div>'; });
+        +dl([li('◆ 장비 번호','<b>'+e(tagQ(x.tag,x.selCnt))+'</b>'),li('◆ 저탕 용량',x.selCap,'lit (유효율 '+Math.round(x.eff*100)+' %)'),li('◆ 규 격',e(c.dims),'',1),li('◆ 소비전력',e(c.kw),'kW',1),li('◆ 전 원',e(c.volt)),li('◆ 수 량',x.selCnt,'EA')])+'</div>'; });
     add('2.4','급탕 가열기 선정',tailIn(h,'<div class="rpt-src">근거 : 대한설비공학회 설계기준 표 4.5 각종 건물에서의 기구별 급탕량</div>'+VN)); }
   // 물탱크
   const wt=STATE.project.wt||{}, T=vals('물탱크')[0];
@@ -3407,7 +3411,7 @@ function _renderCapCalc(){
       gi++;
       html+=`<tr>
         <td class="C">${circ(gi)}</td>
-        <td class="C"><input type="text" value="${esc(rw.tag)}" style="width:130px;font-weight:600" onchange="${rw.on}"></td>
+        <td class="C"><input type="text" value="${esc(rw.tag)}" style="width:130px;font-weight:600" onchange="${rw.on}">${tagQ(rw.tag,rw.cnt)!==String(rw.tag)&&rw.grp!=='부스터펌프'?'<div style="font-size:10px;color:#1e40af">'+esc(tagQ(rw.tag,rw.cnt))+'</div>':''}</td>
         <td class="L">${esc(rw.loc)}</td>
         <td class="L" style="font-size:10px">${esc(rw.spec||'—')}</td>
         <td style="text-align:right">${rw.pw!==''?esc(String(rw.pw)):'—'}</td>
@@ -3472,7 +3476,7 @@ function _renderCapCalc(){
         +'<div style="background:#1e3a5f;color:#fff;padding:8px 14px">'
         +'<div style="font-weight:700;font-size:12px;letter-spacing:.3px;margin-bottom:3px">PACKAGE AIR CONDITIONER (P.A.C)</div>'
         +'<div style="display:flex;justify-content:space-between;font-size:10px;opacity:.9">'
-        +'<span>'+(idx+1)+') 장비번호 : <strong>'+esc(tag)+'</strong></span>'
+        +'<span>'+(idx+1)+') 장비번호 : <strong>'+esc(tagQ(tag,pc.cnt))+'</strong></span>'
         +'<span>서비스지역 : '+svc+'</span>'
         +'</div></div>'
 
@@ -3596,7 +3600,7 @@ function _renderCapCalc(){
         +'<div style="background:#1e3a5f;color:#fff;padding:8px 14px">'
         +'<div style="font-weight:700;font-size:12px;letter-spacing:.3px;margin-bottom:3px">항온항습기 선정 (C.T.H. Unit)</div>'
         +'<div style="display:flex;justify-content:space-between;font-size:10px;opacity:.9">'
-        +'<span>'+(idx+1)+') 장비번호 : <strong>'+esc(tag)+'</strong></span>'
+        +'<span>'+(idx+1)+') 장비번호 : <strong>'+esc(tagQ(tag,r.capC.cnt))+'</strong></span>'
         +'<span>서비스지역 : '+svc+'</span>'
         +'</div></div>'
 
@@ -3975,7 +3979,7 @@ function _renderCapCalc(){
       const dv=(label,val,unit)=>`<div style="display:flex;align-items:center;padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:10px;gap:4px"><span style="font-weight:700;color:#1e3a5f;min-width:14px">·</span><span style="min-width:140px;color:#334155">${label}</span><span style="color:#94a3b8;margin-right:4px">:</span><b>${val!=null&&val!==''?esc(String(val)):'—'}</b>${unit?`<span style="font-size:9px;color:#94a3b8;margin-left:4px">${unit}</span>`:''}</div>`;
       html+=`<div style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px;max-width:760px">
         <div style="background:#1e3a5f;color:#fff;padding:7px 14px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:700;font-size:11px">ITEM NO : ${esc(tag)}</span>
+          <span style="font-weight:700;font-size:11px">ITEM NO : ${esc(tagQ(tag,r.capV.cnt))}</span>
           <span style="font-size:10px;opacity:.8">${f?esc(f.name)+' ':''}${esc(r.name)}</span>
         </div>
         <div style="padding:10px 14px">
@@ -4089,7 +4093,7 @@ function _renderCapCalc(){
       const selRow=(fld,label,val,unit,ph)=>`<div style="display:flex;align-items:center;padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:10px;gap:4px"><span style="font-weight:700;color:#1e3a5f;min-width:14px">·</span><span style="min-width:110px;color:#334155">${label}</span><span style="color:#94a3b8;margin-right:4px">:</span><input type="text" value="${esc(String(val||''))}" placeholder="${ph||''}" style="width:200px;padding:2px 6px;border:1px solid #e2e8f0;border-radius:3px;font-size:10px;font-family:inherit;text-align:left" onchange="sCV('${rid}','${fld}',this.value)">${unit?`<span style="font-size:9px;color:#94a3b8;margin-left:4px;white-space:nowrap">${unit}</span>`:''}</div>`;
       html+=`<div class="cap-card" style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:16px;max-width:760px">
         <div style="background:#1e3a5f;color:#fff;padding:7px 14px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:700;font-size:11px;letter-spacing:.5px">ITEM NO : ${esc(tag)}${inlUse(r)==='급기+배기'?' (배기) · '+esc(r.capV.tag2||inlTag2(tag))+' (급기)':''}</span>
+          <span style="font-weight:700;font-size:11px;letter-spacing:.5px">ITEM NO : ${esc(tagQ(tag,r.capV.cnt))}${inlUse(r)==='급기+배기'?' (배기) · '+esc(tagQ(r.capV.tag2||inlTag2(tag),r.capV.cnt))+' (급기)':''}</span>
           <span style="font-size:10px;opacity:.8">${f?esc(f.name)+' ':''}${esc(r.name)}</span>
         </div>
         <div style="padding:12px 14px;display:flex;flex-direction:column;gap:14px">
@@ -4208,7 +4212,7 @@ function _renderCapCalc(){
       const dv=(label,val,unit)=>`<div style="display:flex;align-items:center;padding:4px 0;border-bottom:1px solid #f1f5f9;font-size:10px;gap:4px"><span style="font-weight:700;color:#1e3a5f;min-width:14px">·</span><span style="min-width:130px;color:#334155">${label}</span><span style="color:#94a3b8;margin-right:4px">:</span><b>${val!=null&&val!==''?esc(String(val)):'—'}</b>${unit?`<span style="font-size:9px;color:#94a3b8;margin-left:4px">${unit}</span>`:''}</div>`;
       html+=`<div style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px">
         <div style="background:#1e3a5f;color:#fff;padding:7px 14px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:700;font-size:11px">ITEM NO : ${esc(tag)}</span>
+          <span style="font-weight:700;font-size:11px">ITEM NO : ${esc(tagQ(tag,r.capV.cnt))}</span>
           <span style="font-size:10px;opacity:.8">${f?esc(f.name)+' ':''}${esc(r.name)}</span>
         </div>
         <div style="padding:10px 14px">
@@ -4280,7 +4284,7 @@ function _renderCapCalc(){
       const dv=(label,val,unit)=>`<div style="display:flex;align-items:center;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:10px;gap:4px"><span style="font-weight:700;color:#1e3a5f;min-width:14px">·</span><span style="min-width:130px;color:#334155">${label}</span><span style="color:#94a3b8;margin-right:6px">:</span><b>${val!=null&&val!==''?esc(String(val)):'—'}</b>${unit?`<span style="font-size:9px;color:#94a3b8;margin-left:4px">${unit}</span>`:''}</div>`;
       html+=`<div style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px;page-break-inside:avoid">
         <div style="background:#1e3a5f;color:#fff;padding:7px 14px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:700;font-size:11px">장비번호 : ${esc(tag)}</span>
+          <span style="font-weight:700;font-size:11px">장비번호 : ${esc(tagQ(tag,r.capH.cnt))}</span>
           <span style="font-size:10px;opacity:.85">${f?esc(f.name)+' ':''}${esc(r.name)}</span>
         </div>
         <div style="padding:10px 14px">
@@ -4361,7 +4365,7 @@ function _renderCapCalc(){
       const dv=(label,val,unit)=>`<div style="display:flex;align-items:center;padding:5px 0;border-bottom:1px solid #f1f5f9;font-size:10px;gap:4px"><span style="font-weight:700;color:#1e3a5f;min-width:14px">·</span><span style="min-width:130px;color:#334155">${label}</span><span style="color:#94a3b8;margin-right:6px">:</span>${val!=null&&val!==''?`<b>${esc(String(val))}</b>`:'<span style="color:#94a3b8">—</span>'}${unit?`<span style="font-size:9px;color:#94a3b8;margin-left:4px">${unit}</span>`:''}</div>`;
       html+=`<div style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px;page-break-inside:avoid">
         <div style="background:#1e3a5f;color:#fff;padding:7px 14px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:700;font-size:11px">장비번호 : ${esc(tag)}</span>
+          <span style="font-weight:700;font-size:11px">장비번호 : ${esc(tagQ(tag,r.capH.cnt))}</span>
           <span style="font-size:10px;opacity:.85">${f?esc(f.name)+' ':''}${esc(r.name)}</span>
         </div>
         <div style="padding:10px 14px">

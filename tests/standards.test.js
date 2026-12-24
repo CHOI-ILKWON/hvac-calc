@@ -553,5 +553,9 @@ console.log('2026-12-16 13차 계산서 정렬 · 라디에이터 · 전열교�
  r.capC.selH='999999'; ok(!app.roomChecks(r).some(x=>x.lv==='v'&&x.tgt==='tab:CTH'),'난방능력 충분 = 위반 없음');
  ok(/RPT_HE=\{[^}]*CTH:/.test(src)&&src.includes("hK=['PAC','CTH','EHP'"),'부하집계 난방 열에 C.T.H.U');
  ok(src.includes("function heFixCTH(r,t)"),'냉방을 CTH 아닌 것으로 바꾸면 난방 CTH 해제');}
+// 2026-12-24 장비번호 — 같은 실 여러 대 = 번호 하나 + A~D
+{const f=new Function(src.match(/function tagSfx\(i\)[^\n]*\n function tagQ|function tagSfx\(i\)[^\n]*\nfunction tagQ[^\n]*/)[0]+';return tagQ;')();
+ ok(f('M-HV-PAC-001',4)==='M-HV-PAC-001-A~D'&&f('M-HV-PAC-001',1)==='M-HV-PAC-001'&&f('M-HV-PAC-001')==='M-HV-PAC-001','4대 = A~D, 1대 = 그대로');
+ ok(f('M-HV-103~105',3)==='M-HV-103~105'&&f('',3)==='','직접 묶어 쓴 번호·빈칸은 그대로'); ok(f('X',26)==='X-A~Z'&&f('X',27)==='X-A~AA','26대 넘으면 AA');}
 console.log(`\n${pass} 통과 / ${fail} 실패`);
 process.exit(fail?1:0);
