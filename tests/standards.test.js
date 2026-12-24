@@ -557,5 +557,9 @@ console.log('2026-12-16 13차 계산서 정렬 · 라디에이터 · 전열교�
 {const f=new Function(src.match(/function tagSfx\(i\)[^\n]*\n function tagQ|function tagSfx\(i\)[^\n]*\nfunction tagQ[^\n]*/)[0]+';return tagQ;')();
  ok(f('M-HV-PAC-001',4)==='M-HV-PAC-001-A~D'&&f('M-HV-PAC-001',1)==='M-HV-PAC-001'&&f('M-HV-PAC-001')==='M-HV-PAC-001','4대 = A~D, 1대 = 그대로');
  ok(f('M-HV-103~105',3)==='M-HV-103~105'&&f('',3)==='','직접 묶어 쓴 번호·빈칸은 그대로'); ok(f('X',26)==='X-A~Z'&&f('X',27)==='X-A~AA','26대 넘으면 AA');}
+// 2026-12-24 실외기 번호 — OPAC · OCTH · OEHP
+{const f=new Function(src.match(/function ouTagOf[^\n]*/)[0]+';return ouTagOf;')();
+ ok(f('M-HV-PAC-002')==='M-HV-OPAC-002'&&f('M-HV-CTH-001')==='M-HV-OCTH-001'&&f('PAC-01')==='OPAC-01'&&f('M-HV-OPAC-002')==='M-HV-OPAC-002'&&f('M-HV-103')==='M-HV-103','실외기 번호 = 앞에 O');
+ ok(src.includes("'M-HV-OEHP-'")&&!src.includes('EHP-OU-'),'EHP 실외기 = OEHP');}
 console.log(`\n${pass} 통과 / ${fail} 실패`);
 process.exit(fail?1:0);

@@ -982,6 +982,9 @@ function fanTag(r){ return 'M-AH-'+String(FAN_ORD.flatMap(k=>STATE.rooms.filter(
 // 입력칸·저장값은 기본 번호 그대로 두고 표시할 때만 붙인다. 사용자가 번호 칸에 「~」「,」로 직접 묶어 쓴 번호는 그대로 둔다
 function tagSfx(i){ return (i>25?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26); }
 function tagQ(t,q){ t=String(t||''); q=parseInt(q)||1; return q<2||!t||/[~,]/.test(t)?t:t+'-A~'+tagSfx(q-1); }
+// 실외기 번호 = 실내기 번호의 PAC·CTH 앞에 O (M-HV-PAC-002-B ↔ M-HV-OPAC-002-B, 2026-12-24 사용자 확정). 번호에 PAC·CTH 글자가 없으면(직접 입력) 실내기와 같은 번호
+function ouTagOf(t){ return String(t||'').replace(/(^|[^A-Za-z])(PAC|CTH)(?![A-Za-z])/i,'$1O$2'); }
+function hasOU(c,kind){ if(kind==='PAC'||c.ouCcW!=null) return true; const p=cthPipe(c); return !!(p.liq||p.gas); }   // 수냉식 항온항습기는 냉매배관·실외기 없음
 function inlKw(c){ return c.mp||(parseFloat(c.pw)>0?String(Math.round(parseFloat(c.pw))/1000):''); }   // 인라인 동력(kW) — 직접 입력, 없으면 카탈로그 소비전력(W)
 function inlTag2(t){ return String(t||'')+'-S'; }   // 급기 팬 기본 장비번호 — 사용자가 고칠 수 있음
 function espDn(n){ return '<span class="no-print" style="font-size:8px;color:#94a3b8;font-weight:400"> ← 덕트설계 '+n+'</span>'; }
@@ -2902,7 +2905,7 @@ function rptEquip(){
   const cap=(c,kind,r)=>[li('☞ COOLING CAP.',n0(c.selC),'W'),li('☞ HEATING CAP.',n0(c.selH),'W')].concat(kind==='CTH'?[li('☞ HUMIDITY',e(c.humidity||humAutoOf(r)),'kg/h',1)]:[]);
   const unitPage=(title,list,kind)=>{ if(!list.length) return; let h='';
     list.forEach((x,i)=>{ const r=x.r, c=x.c, pp=kind==='CTH'?cthPipe(c):c;
-      h+='<div class="eqb"><table class="dl hd">'+li((i+1)+') 장비 번호','<b>'+e(tagQ(x.tag,x.c.cnt))+'</b>')+li('&nbsp;&nbsp;&nbsp;&nbsp;서비스 지역','<b>'+e(loc(r))+'</b>')+'</table>'
+      h+='<div class="eqb"><table class="dl hd">'+li((i+1)+') 장비 번호','<b>'+e(tagQ(x.tag,x.c.cnt))+'</b>')+(hasOU(c,kind)?li('&nbsp;&nbsp;&nbsp;&nbsp;실외기 번호','<b>'+e(tagQ(ouTagOf(x.tag),c.cnt))+'</b>'):'')+li('&nbsp;&nbsp;&nbsp;&nbsp;서비스 지역','<b>'+e(loc(r))+'</b>')+'</table>'
        +'<table class="cond"><tr><th rowspan="2">조 건</th><th>여 름</th><th>겨 울</th><th>냉방 용량</th><th>난방 용량</th><th>비 고</th></tr>'
        +'<tr><td>'+(r.cdb!==null?r.cdb+'℃ &nbsp; '+(r.crh??'')+'%':'')+'</td><td>'+(r.hdb!==null?r.hdb+'℃'+(r.hrh!=null?' &nbsp; '+r.hrh+'%':''):'')+'</td>'
        +'<td class="R">'+(x.totC!=null?fW(x.totC)+' W':'')+'</td><td class="R">'+(x.totH!=null?fW(x.totH)+' W':'')+'</td><td>'+((c.cnt||1)>1?c.cnt+'대 설치':'')+'</td></tr></table>'
@@ -2931,7 +2934,7 @@ function rptEquip(){
     Z.forEach(({z,zi,rs})=>{ rs.forEach((r,ri)=>{ const c=r.capC, q=c.cnt||1, mc=getMaxCool(r), hl=r.he==='EHP'?getHeatLoad(r):null; tq+=q; tc+=mc||0; th+=hl||0;
         body+='<tr><td>'+e(flN(r))+'</td><td class="L">'+e(r.name)+'</td><td>'+q+'</td><td>'+e(tagQ(c.tag||(zi>=0?'M-HV-EHP-'+String(zi+1).padStart(2,'0')+'-'+String(ri+1).padStart(2,'0'):''),q))+'</td>'
           +'<td class="R">'+n0(mc)+'</td><td class="R">'+n0(hl)+'</td><td>'+e(c.ehpInType)+'</td><td class="R">'+n0(c.ehpInCc)+'</td><td class="R">'+n0(c.ehpInHc)+'</td><td>'+e(c.ehpInPw)+'</td><td>'+e(c.ehpInVolt)+'</td>'
-          +(ri===0?'<td rowspan="'+rs.length+'" class="R">'+n0(z.ouCc)+'</td><td rowspan="'+rs.length+'" class="R">'+n0(z.ouHc)+'</td><td rowspan="'+rs.length+'">'+e([z.ouPwC,z.ouPwH].filter(x=>x!=null&&x!=='').join(' / '))+'</td><td rowspan="'+rs.length+'">'+e(z.ouVolt)+'</td><td rowspan="'+rs.length+'">'+(zi>=0?e(z.ouTag||'M-HV-EHP-OU-'+String(zi+1).padStart(3,'0'))+'<br>(실외기)':'')+'</td>':'')+'</tr>'; }); });
+          +(ri===0?'<td rowspan="'+rs.length+'" class="R">'+n0(z.ouCc)+'</td><td rowspan="'+rs.length+'" class="R">'+n0(z.ouHc)+'</td><td rowspan="'+rs.length+'">'+e([z.ouPwC,z.ouPwH].filter(x=>x!=null&&x!=='').join(' / '))+'</td><td rowspan="'+rs.length+'">'+e(z.ouVolt)+'</td><td rowspan="'+rs.length+'">'+(zi>=0?e(z.ouTag||'M-HV-OEHP-'+String(zi+1).padStart(2,'0'))+'<br>(실외기)':'')+'</td>':'')+'</tr>'; }); });
     add('2.3','시스템 에어컨 선정(E.H.P)','<table class="t22 ehp"><thead><tr><th rowspan="2">층</th><th rowspan="2">실 명</th><th rowspan="2">수량</th><th rowspan="2">장비 번호</th><th rowspan="2">냉방부하<br>(W)</th><th rowspan="2">난방부하<br>(W)</th><th colspan="5">실 내 기</th><th colspan="4">실 외 기</th><th rowspan="2">비 고</th></tr>'
       +'<tr><th>형식</th><th>냉방용량(W)</th><th>난방용량(W)</th><th>동력(kW)*</th><th>전원</th><th>냉방용량(W)*</th><th>난방용량(W)*</th><th>동력(kW)*</th><th>전원</th></tr></thead>'
       +body+'<tr class="tot"><td colspan="2">합 계</td><td>'+tq+'</td><td></td><td class="R">'+fW(tc)+'</td><td class="R">'+fW(th)+'</td><td colspan="10"></td></tr></table>'+VN,true); }
@@ -3322,22 +3325,26 @@ function _renderCapCalc(){
 
   // ── 장비일람표 (EQUIPMENT SCHEDULE) — TAG 수정 시 각 탭과 자동 동기화 ──
   if(capTab==='장비일람표'){
-    const rows=[];
+    const rows=[], ous=[];
     const locOf=r=>{const{b,f}=getBF(r.bldgId,r.floorId);return(b?.name||'—')+(f?' '+f.name:'')+' '+r.name;};
     STATE.rooms.filter(r=>r.ce==='PAC'||r.he==='PAC').forEach((r,i)=>{   // 난방만 PAC인 실(중앙제어실 등)도 포함
       const pc=pacObj(r);
       rows.push({grp:'PAC (패키지에어콘)',tag:pc.tag||'M-HV-PAC-'+String(i+1).padStart(3,'0'),on:"sCP('"+r.id+"','tag',this.value);renderCapCalc()",loc:locOf(r),
         spec:[(pc.model||''),(parseInt(pc.selC)>0?'냉방 '+fW(parseInt(pc.selC))+'W':''),(parseInt(pc.selH)>0?'난방 '+fW(parseInt(pc.selH))+'W':'')].filter(Boolean).join(' / '),   // 숫자가 아닌 값(「-」 등)은 표시 안 함 — 「난방 NaNW」 수정 (12-07)
         pw:pc.pw||'',volt:pc.volt||'',cnt:pc.cnt||1});
+      ous.push({grp:'PAC 실외기',ou:1,tag:ouTagOf(rows[rows.length-1].tag),loc:locOf(r),spec:pc.ouModel||pc.otype||'',pw:'',volt:pc.ovolt||'',cnt:pc.cnt||1});
     });
+    rows.push(...ous.splice(0));
     STATE.rooms.filter(r=>r.ce==='CTH').forEach((r,i)=>{
       rows.push({grp:'CTH (항온항습기)',tag:r.capC.tag||'M-HV-CTH-'+String(i+1).padStart(3,'0'),on:"sCC('"+r.id+"','tag',this.value);renderCapCalc()",loc:locOf(r),
         spec:[(r.capC.model||''),(parseInt(r.capC.selC)>0?'냉방 '+fW(parseInt(r.capC.selC))+'W':''),(parseInt(r.capC.selH)>0?'난방 '+fW(parseInt(r.capC.selH))+'W':''),'가습 '+(r.capC.humidity||humAutoOf(r))+'kg/h'].filter(Boolean).join(' / '),
         pw:r.capC.pw||'',volt:r.capC.volt||'',cnt:r.capC.cnt||1});
+      if(hasOU(r.capC,'CTH')) ous.push({grp:'CTH 실외기',ou:1,tag:ouTagOf(rows[rows.length-1].tag),loc:locOf(r),spec:r.capC.ouModel||'',pw:'',volt:'',cnt:r.capC.cnt||1});
     });
+    rows.push(...ous.splice(0));
     (STATE.project.ehpZ||[]).forEach((z,zi)=>{
       if(!(z.rooms||[]).length&&!z.ouModel&&!z.ouTag)return;
-      rows.push({grp:'EHP 실외기',tag:z.ouTag||'M-HV-EHP-OU-'+String(zi+1).padStart(3,'0'),on:"sEZ("+zi+",'ouTag',this.value)",loc:'ZONE '+(zi+1),
+      rows.push({grp:'EHP 실외기',tag:z.ouTag||'M-HV-OEHP-'+String(zi+1).padStart(2,'0'),on:"sEZ("+zi+",'ouTag',this.value)",loc:'ZONE '+(zi+1),
         spec:[(z.ouModel||''),(z.ouCc?'냉방 '+fW(parseFloat(z.ouCc))+'W':''),(z.ouHc?'난방 '+fW(parseFloat(z.ouHc))+'W':''),(z.ouLtHc!=null&&z.ouLtHc!==''?'저온 '+z.ouLtHc+'kW':'')].filter(Boolean).join(' / '),
         pw:z.ouPw||'',volt:z.ouVolt||'',cnt:1});
       (z.rooms||[]).forEach((rid,ri)=>{
@@ -3411,7 +3418,7 @@ function _renderCapCalc(){
       gi++;
       html+=`<tr>
         <td class="C">${circ(gi)}</td>
-        <td class="C"><input type="text" value="${esc(rw.tag)}" style="width:130px;font-weight:600" onchange="${rw.on}">${tagQ(rw.tag,rw.cnt)!==String(rw.tag)&&rw.grp!=='부스터펌프'?'<div style="font-size:10px;color:#1e40af">'+esc(tagQ(rw.tag,rw.cnt))+'</div>':''}</td>
+        <td class="C">${rw.ou?'<b>'+esc(tagQ(rw.tag,rw.cnt))+'</b>':`<input type="text" value="${esc(rw.tag)}" style="width:130px;font-weight:600" onchange="${rw.on}">${tagQ(rw.tag,rw.cnt)!==String(rw.tag)&&rw.grp!=='부스터펌프'?'<div style="font-size:10px;color:#1e40af">'+esc(tagQ(rw.tag,rw.cnt))+'</div>':''}`}</td>
         <td class="L">${esc(rw.loc)}</td>
         <td class="L" style="font-size:10px">${esc(rw.spec||'—')}</td>
         <td style="text-align:right">${rw.pw!==''?esc(String(rw.pw)):'—'}</td>
@@ -3423,7 +3430,7 @@ function _renderCapCalc(){
       <td colspan="4" class="L" style="font-weight:700">합 계 (동력 입력분 기준)</td>
       <td style="text-align:right;font-weight:700">${totPw.toFixed(2)} kW</td>
       <td></td>
-      <td class="C" style="font-weight:700">${rows.reduce((s,rw)=>s+(rw.cnt||1),0)} SET</td>
+      <td class="C" style="font-weight:700">${rows.reduce((s,rw)=>s+(rw.ou?0:rw.cnt||1),0)} SET</td>
     </tr>`;
     html+=`</tbody></table></div></div></div>`;
     el.innerHTML=html;return;
@@ -3476,7 +3483,7 @@ function _renderCapCalc(){
         +'<div style="background:#1e3a5f;color:#fff;padding:8px 14px">'
         +'<div style="font-weight:700;font-size:12px;letter-spacing:.3px;margin-bottom:3px">PACKAGE AIR CONDITIONER (P.A.C)</div>'
         +'<div style="display:flex;justify-content:space-between;font-size:10px;opacity:.9">'
-        +'<span>'+(idx+1)+') 장비번호 : <strong>'+esc(tagQ(tag,pc.cnt))+'</strong></span>'
+        +'<span>'+(idx+1)+') 장비번호 : <strong>'+esc(tagQ(tag,pc.cnt))+'</strong> &nbsp;/&nbsp; 실외기 : <strong>'+esc(tagQ(ouTagOf(tag),pc.cnt))+'</strong></span>'
         +'<span>서비스지역 : '+svc+'</span>'
         +'</div></div>'
 
@@ -3600,7 +3607,7 @@ function _renderCapCalc(){
         +'<div style="background:#1e3a5f;color:#fff;padding:8px 14px">'
         +'<div style="font-weight:700;font-size:12px;letter-spacing:.3px;margin-bottom:3px">항온항습기 선정 (C.T.H. Unit)</div>'
         +'<div style="display:flex;justify-content:space-between;font-size:10px;opacity:.9">'
-        +'<span>'+(idx+1)+') 장비번호 : <strong>'+esc(tagQ(tag,r.capC.cnt))+'</strong></span>'
+        +'<span>'+(idx+1)+') 장비번호 : <strong>'+esc(tagQ(tag,r.capC.cnt))+'</strong>'+(hasOU(r.capC,'CTH')?' &nbsp;/&nbsp; 실외기 : <strong>'+esc(tagQ(ouTagOf(tag),r.capC.cnt))+'</strong>':'')+'</span>'
         +'<span>서비스지역 : '+svc+'</span>'
         +'</div></div>'
 
@@ -3784,7 +3791,7 @@ function _renderCapCalc(){
       const combOK=combR!==null&&combR>=80&&combR<=130;
       const assignedInOther=EZ.filter((_,i)=>i!==zi).flatMap(zz=>zz.rooms);
       const addable=ehpRooms.filter(r=>!assignedInOther.includes(r.id)&&!z.rooms.includes(r.id));
-      const autoOuTag='M-HV-EHP-OU-'+String(zi+1).padStart(3,'0');
+      const autoOuTag='M-HV-OEHP-'+String(zi+1).padStart(2,'0');
       // 12-07 사용자 5차 ②③ — 전열교환기 상세 사양과 같은 양식: 항목 : 값(오른쪽) 단위
       const lbl=(lab,fld,val,unit,ph)=>'<tr><td class="sk">'+lab+'</td><td class="sc">:</td><td class="sv">'
         +'<input type="text" value="'+esc(String(val==null?'':(fld==='ouCc'||fld==='ouHc')&&parseFloat(val)>=1000?parseFloat(val).toLocaleString('ko-KR'):val))+'" placeholder="'+(ph||'')+'" '
