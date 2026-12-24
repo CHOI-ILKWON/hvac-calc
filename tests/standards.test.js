@@ -547,5 +547,11 @@ console.log('2026-12-16 13차 계산서 정렬 · 라디에이터 · 전열교�
   const one=load(); r.capC.cnt=3; r.capH.cnt=3; const h=A.rptEquip().html; ok(/\d W.*\d W/.test(one)&&load()===one&&h.includes('<td>3대 설치</td>')&&!h.includes('대당 ('),k+' 계산서 부하 — 3대여도 실 전체: '+one+' → '+load());}
  ok(ui.warn.length===w0,'오류 없음: '+ui.warn.slice(w0).join(' | '));
 }
+// 2026-12-24 난방을 항온항습기가 맡는 실
+{ok(src.includes("HEAT_EQUIPS.filter(x=>x!=='CTH'||r.ce==='CTH')"),'난방 CTH 는 냉방이 CTH 인 실에서만 고름');
+ const r=mkRoom({ce:'CTH',he:'CTH',hdb:24}); r.capC.selH='100'; ok(app.roomChecks(r).some(x=>x.lv==='v'&&x.tgt==='tab:CTH'),'확인 목록: 항온항습기 난방능력 부족 = 위반');
+ r.capC.selH='999999'; ok(!app.roomChecks(r).some(x=>x.lv==='v'&&x.tgt==='tab:CTH'),'난방능력 충분 = 위반 없음');
+ ok(/RPT_HE=\{[^}]*CTH:/.test(src)&&src.includes("hK=['PAC','CTH','EHP'"),'부하집계 난방 열에 C.T.H.U');
+ ok(src.includes("function heFixCTH(r,t)"),'냉방을 CTH 아닌 것으로 바꾸면 난방 CTH 해제');}
 console.log(`\n${pass} 통과 / ${fail} 실패`);
 process.exit(fail?1:0);

@@ -916,7 +916,7 @@ const RT = {
 };
 
 const COOL_EQUIPS = ['PAC','EHP','CTH','없음'];
-const HEAT_EQUIPS = ['EHP','PAC','유니트히터','라디에이터','없음'];
+const HEAT_EQUIPS = ['EHP','PAC','CTH','유니트히터','라디에이터','없음'];   // CTH = 항온항습기가 난방까지 맡음(냉방이 CTH 인 실만). 기본은 PAC 병행(AC-015·AC-021)
 const SAN_EQUIPS  = ['전기온수기','보일러(중앙식)','없음'];   // 기준: AC-022 — 보일러 급탕은 계통·환탕관을 위생앱(HW-001)이 산정한다
 const VENT_EQUIPS = ['전열교환기','인라인덕트팬','천정형팬','벽부형팬','루프팬','없음'];
 
@@ -2089,12 +2089,14 @@ function onFloorChange(fid){
 }
 // 설비 선택과 설계온도를 한 몸으로 움직인다 — 하나만 바꾸고 끝내면 부하와 장비가 어긋난다
 function togCool(none){const i=getRi();if(i<0)return;const r=STATE.rooms[i],t=RT[r.type]||{};
-  if(none){r.cdb=null;r.ce='없음';}else{r.cdb=(t.cdb!=null?t.cdb:26);if(r.ce==='없음')r.ce=(t.ce&&t.ce!=='없음')?t.ce:'EHP';}
+  if(none){r.cdb=null;r.ce='없음';heFixCTH(r,t);}else{r.cdb=(t.cdb!=null?t.cdb:26);if(r.ce==='없음')r.ce=(t.ce&&t.ce!=='없음')?t.ce:'EHP';}
   renderRoomDetail();}
 function togHeat(none){const i=getRi();if(i<0)return;const r=STATE.rooms[i],t=RT[r.type]||{};
   if(none){r.hdb=null;r.he='없음';}else{r.hdb=(t.hdb!=null?t.hdb:20);if(r.he==='없음')r.he=(t.he&&t.he!=='없음')?t.he:'EHP';}
   renderRoomDetail();}
-function setCE(v){const i=getRi();if(i<0)return;const r=STATE.rooms[i],t=RT[r.type]||{};r.ce=v;
+// 냉방이 항온항습기가 아니게 되면 난방 CTH 도 성립하지 않는다 → 실 유형 기본 난방으로 되돌림
+function heFixCTH(r,t){ if(r.he==='CTH'&&r.ce!=='CTH') r.he=(t.he&&t.he!=='없음'&&t.he!=='CTH')?t.he:'EHP'; }
+function setCE(v){const i=getRi();if(i<0)return;const r=STATE.rooms[i],t=RT[r.type]||{};r.ce=v;heFixCTH(r,t);
   if(v==='없음')r.cdb=null;else if(r.cdb===null)r.cdb=(t.cdb!=null?t.cdb:26);renderRoomDetail();}
 function setHE(v){const i=getRi();if(i<0)return;const r=STATE.rooms[i],t=RT[r.type]||{};r.he=v;
   if(v==='없음')r.hdb=null;else if(r.hdb===null)r.hdb=(t.hdb!=null?t.hdb:20);renderRoomDetail();}
@@ -2136,6 +2138,8 @@ function roomChecks(r){   // 확인 목록 — v 위반(빨강) · c 확인(주�
     if(sc>0&&mc!==null&&sc<mc/cnt) L.push({lv:'v',msg:'PAC 선정 냉방능력 '+fW(sc)+' W < 필요 '+fW(Math.round(mc/cnt))+' W',tgt:'tab:PAC'}); }
   if(r.he==='PAC'&&r.hdb!==null){ const pc=r.capC||{}, cnt=pc.cnt||1, hl=getHeatLoad(r), sh=(parseInt(pc.selHLt)||0)||(parseInt(pc.selH)||0);
     if(sh>0&&hl!==null&&sh<hl/cnt) L.push({lv:'v',msg:'PAC 선정 난방능력 '+fW(sh)+' W < 필요 '+fW(Math.round(hl/cnt))+' W',tgt:'tab:PAC'}); }
+  if(r.he==='CTH'&&r.hdb!==null){ const c=r.capC||{}, cnt=c.cnt||1, hl=getHeatLoad(r), sh=parseInt(c.selH)||0;
+    if(sh>0&&hl!==null&&sh<hl/cnt) L.push({lv:'v',msg:'항온항습기 선정 난방능력 '+fW(sh)+' W < 필요 '+fW(Math.round(hl/cnt))+' W',tgt:'tab:CTH'}); }
   defaultsOf(r).filter(x=>!/미입력|전열교환기 효율/.test(x)).forEach(x=>L.push({lv:'n',msg:'기본값 사용 — '+x,tgt:/기기|조명/.test(x)?'rd-eq':'rd-auto'}));
   if(r.oa!==false&&occDens(r)>0&&parseFloat(r.oaPP)>0&&parseFloat(r.oaPP)!==25) L.push({lv:'n',msg:'인당 외기량 '+oaPP(r)+' ㎥/h·인 (기본 25 아님)',tgt:'rd-oapp'});
   if(RT[r.type]&&RT[r.type].tCtl) L.push({lv:'n',msg:elecVentTxt(r).replace(/<[^>]+>/g,''),tgt:'rd-vent'});
@@ -2284,7 +2288,7 @@ function renderRoomDetail(){
 +'<div class="card star-card" id="rd-star"><div class="ch">실 유형 및 장비</div><div class="cb"><div class="fg c4">'
 +'<div class="fv"><label>실 유형</label>'+sel('setRoomType(this.value)',tOpts)+'</div>'
 +'<div class="fv"><label>냉방 장비</label>'+sel('setCE(this.value)',opt(COOL_EQUIPS,r.ce))+'</div>'
-+'<div class="fv"><label>난방 장비</label>'+sel('setHE(this.value)',opt(HEAT_EQUIPS,r.he))+'</div>'
++'<div class="fv"><label>난방 장비</label>'+sel('setHE(this.value)',opt(HEAT_EQUIPS.filter(x=>x!=='CTH'||r.ce==='CTH'),r.he))+'</div>'
 +'<div class="fv"><label>환기 장비</label>'+sel("sRd('ve',this.value)",opt(VENT_EQUIPS,r.ve))+'</div>'
 +((r.type==='toilet'||r.type==='shower')?'<div class="fv"><label>위생 설비</label>'+sel("sR('san',this.value)",opt(SAN_EQUIPS,r.san))+'</div>':'')
 +'</div></div></div>'
@@ -2850,7 +2854,7 @@ function printCurrent(){
 //  계산은 화면과 같은 calcLE 값을 그대로 쓴다 — 출력 모양만 다르다
 // ══════════════════════════════════════════════
 const RPT_CE={PAC:'P.A.C',EHP:'E.H.P',CTH:'C.T.H.U'};
-const RPT_HE={EHP:'E.H.P',PAC:'P.A.C','유니트히터':'U.H','라디에이터':'RAD'};
+const RPT_HE={EHP:'E.H.P',PAC:'P.A.C',CTH:'C.T.H.U','유니트히터':'U.H','라디에이터':'RAD'};
 const RPT_VE={'전열교환기':'H.V.U','인라인덕트팬':'EF','천정형팬':'EF','벽부형팬':'EF','루프팬':'EF'};
 const RPT_LEGEND={'E.H.P':'ELECTRIC HEAT PUMP','P.A.C':'PACKAGED AIR CONDITIONER','C.T.H.U':'CONSTANT TEMPERATURE & HUMIDITY UNIT',
   'U.H':'UNIT HEATER','RAD':'RADIATOR','H.V.U':'HEAT EXCHANGE VENTILATION UNIT','EF':'EXHAUST FAN'};
@@ -3058,7 +3062,7 @@ function rptCore(){
   const t218=roomRows(r=>{ const oa=oaOf(r,gA(r)); if(!(r.ventACH>0)&&!(oa>0&&RPT_VE[r.ve])) return ''; return '<td>'+(r.ventACH>0?r.ventACH+' 회/h':'-')+'</td><td>'+(oa>0?oa+'인 × '+oaPP(r)+' ㎥/h·인':'-')+'</td>'; },2);
   const t2110=roomRows(r=>{ if(r.cdb===null) return ''; const w=eqOf(r,gA(r)); return w>0?'<td>'+f1(w/1000)+'</td><td>'+(eqIsDefault(r)?'기본값 '+eqDefTxt(r):'입력값')+'</td>':''; },2);
   // 2.2 부하집계 — 쓰인 장비 종류만 열로 둔다
-  const cPC=['PAC','CTH'].filter(k=>used.ce.has(k)), cE=used.ce.has('EHP'), hK=['PAC','EHP','라디에이터','유니트히터'].filter(k=>used.he.has(k));
+  const cPC=['PAC','CTH'].filter(k=>used.ce.has(k)), cE=used.ce.has('EHP'), hK=['PAC','CTH','EHP','라디에이터','유니트히터'].filter(k=>used.he.has(k));
   const nC=(cPC.length?2:0)+(cE?1:0)+1, nH=hK.length+1;
   const hdr1='<tr><th rowspan="2">층</th><th rowspan="2">실 명</th><th rowspan="2">면적<br>(㎡)</th><th colspan="'+nC+'">냉 방 부 하 (W)</th><th colspan="'+nH+'">난 방 부 하 (W)</th><th rowspan="2">비 고</th></tr>';
   const hdr2='<tr>'+(cPC.length?'<th>'+cPC.map(k=>RPT_CE[k]).join(' / ')+'<br>현열</th><th>'+cPC.map(k=>RPT_CE[k]).join(' / ')+'<br>잠열</th>':'')+(cE?'<th>E.H.P</th>':'')+'<th class="sum">계</th>'
